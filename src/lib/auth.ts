@@ -1,0 +1,98 @@
+import "server-only";
+import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { cookies, headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
+import { one, run } from "./db";
+
+export type User = { id: number; name: string; email: string; role: "user" | "admin" };
+
+const COOKIE = "nv_session";
+const MAX_AGE = 60 * 60 * 24 * 30;
+
+const derive = (password: string, salt: string) =>
+  new Promise<Buffer>((resolve, reject) =>
+    scrypt(password.normalize(), salt, 64, (err, key) => (err ? reject(err) : resolve(key))),
+  );
+
+export async function hashPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  return `${salt}:${(await derive(password, salt)).toString("hex")}`;
+}
+
+export async function verifyPassword(password: string, stored: string) {
+  const [salt = "", hash = ""] = stored.split(":");
+  const actual = await derive(password, salt);
+  const expected = Buffer.from(hash, "hex");
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+export const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
+
+export async function createSession(userId: number) {
+  const token = randomBytes(32).toString("base64url");
+  const now = Date.now();
+  await run("DELETE FROM sessions WHERE expires_at < ?", [now]);
+  await run("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)", [
+    sha256(token),
+    userId,
+    now + MAX_AGE * 1000,
+  ]);
+  const https = (await headers()).get("x-forwarded-proto") === "https";
+  (await cookies()).set(COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: https,
+    path: "/",
+    maxAge: MAX_AGE,
+  });
+}
+
+export async function destroySession() {
+  const jar = await cookies();
+  const token = jar.get(COOKIE)?.value;
+  if (token) await run("DELETE FROM sessions WHERE token_hash = ?", [sha256(token)]);
+  jar.delete(COOKIE);
+}
+
+export const getUser = cache(async (): Promise<User | null> => {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) return null;
+  const user = await one<User>(
+    `SELECT u.id, u.name, u.email, u.role FROM sessions s JOIN users u ON u.id = s.user_id
+     WHERE s.token_hash = ? AND s.expires_at > ?`,
+    [sha256(token), Date.now()],
+  );
+  return user ?? null;
+});
+
+export async function requireUser(returnTo: string): Promise<User> {
+  const user = await getUser();
+  if (!user) redirect(`/masuk?next=${encodeURIComponent(returnTo)}`);
+  return user;
+}
+
+export async function requireAdmin(): Promise<User> {
+  const user = await requireUser("/admin");
+  if (user.role !== "admin") notFound();
+  return user;
+}
+
+/** Hanya izinkan alamat di dalam situs ini, supaya link masuk tidak bisa dipakai untuk mengalihkan ke situs lain. */
+export function safeNext(value: unknown) {
+  if (typeof value !== "string" || !value.startsWith("/")) return "/akun";
+  const url = new URL(value, "http://internal");
+  return url.origin === "http://internal" ? url.pathname + url.search : "/akun";
+}
+
+/** Batas percobaan per kunci dalam 15 menit. Mengembalikan false kalau sudah lewat batas. */
+export async function allowAttempt(key: string, limit: number) {
+  const now = Date.now();
+  const since = now - 15 * 60 * 1000;
+  await run("DELETE FROM attempts WHERE at < ?", [since]);
+  const inserted = await run(
+    "INSERT INTO attempts (key, at) SELECT ?, ? WHERE (SELECT COUNT(*) FROM attempts WHERE key = ?) < ?",
+    [key, now, key, limit],
+  );
+  return inserted === 1;
+}

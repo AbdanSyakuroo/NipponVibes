@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-body), "Hiragino Sans", "Yu Gothic UI", sans-serif;
+  --font-display: var(--font-title), "Hiragino Mincho ProN", "Yu Mincho", serif;
+  /* Tangga ukuran: 15, 16, 18, 20, 24, 32 piksel, ditambah dua ukuran judul besar di bawah. */
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-3xl: 2rem;
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #13203a;
+  --color-night: #0b1626;
+  --color-slate: #52607a;
+  --color-rule: #d9dfe8;
+  --color-mist: #f3f6fa;
+  --color-red: #c8142a;
+  --color-red-deep: #a10e20;
+  --color-lamp: #ffb54d;
+  --color-indigo: #14284a;
+  --color-ticket: #e4f2ea;
+  --color-ticket-deep: #1e6b45;
+  --breakpoint-xs: 26rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@layer base {
+  :root { --bar: 4.5rem; }
+  html { scroll-padding-top: calc(var(--bar) + 1rem); scrollbar-color: var(--color-slate) var(--color-mist); }
+  body { @apply bg-white text-ink antialiased; line-height: 1.65; caret-color: var(--color-red); }
+  main { padding-top: var(--bar); }
+  main:has([data-hero]) { padding-top: 0; }
+  h1, h2, h3 { @apply font-bold tracking-tight text-balance; line-height: 1.2; }
+  p { @apply text-pretty; }
+  button, [type="submit"], summary, select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.6; }
+  :focus-visible { outline: 3px solid var(--color-red); outline-offset: 3px; }
+  :is(.scene, .on-night) :focus-visible { outline-color: var(--color-lamp); }
+  :is(.plate, .pass) :focus-visible { outline-color: var(--color-red); }
+  ::selection { background: var(--color-red); color: white; }
+  ::placeholder { color: var(--color-slate); opacity: 1; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[88rem] px-5 sm:px-8 lg:px-12; }
+  /* Jarak antarbagian yang sama di semua halaman. */
+  .part { @apply py-20 sm:py-24 lg:py-32; }
+  .title-page { @apply font-display text-[clamp(2.375rem,4.6vw,4.75rem)] leading-[1.12] tracking-[-0.02em]; }
+  .title-section { @apply font-display text-[clamp(2rem,3.6vw,3.75rem)] leading-[1.14] tracking-[-0.02em]; }
+  .title-item { @apply font-display text-2xl leading-[1.25] tracking-[-0.01em]; }
+  .price { @apply font-display text-2xl leading-tight tracking-[-0.01em] whitespace-nowrap; }
+  /* Header tembus pandang selama masih ada pemandangan pembuka di bawahnya. */
+  .site-header { @apply fixed inset-x-0 top-0 z-40 bg-white text-ink; box-shadow: 0 1px 0 var(--color-rule); transition: translate 300ms var(--ease-out), background-color 300ms, color 300ms, box-shadow 300ms; }
+  body:has([data-hero]) .site-header:not([data-solid="true"], :has([aria-expanded="true"])) { @apply bg-transparent text-white shadow-none; --bar-line: white; }
+  .site-header[data-away="true"]:not(:focus-within) { translate: 0 -101%; }
+  .wordmark { @apply font-display tracking-[-0.015em]; }
+  .wordmark > span { position: relative; }
+  .wordmark > span::before { content: ""; position: absolute; left: 50%; bottom: calc(50% + 0.26em); width: 0.24em; aspect-ratio: 1; translate: -44% 0; border-radius: 50%; background: var(--color-red); }
+  .btn { @apply inline-flex min-h-13 items-center justify-center gap-2.5 rounded-xl px-6 font-bold whitespace-nowrap; transition: background-color 180ms, color 180ms, box-shadow 180ms, scale 120ms; }
+  .btn:active:not(:disabled) { scale: 0.98; }
+  .btn-main { @apply bg-red text-white hover:bg-red-deep; }
+  .btn-plain { @apply bg-white text-ink ring-1 ring-inset ring-slate/60 hover:bg-mist hover:ring-ink; }
+  .btn-light { @apply bg-white text-ink hover:bg-mist; }
+  .btn-small { @apply min-h-11 px-4 text-sm; }
+  .round { @apply grid size-12 place-items-center rounded-full bg-white text-ink shadow-[inset_0_0_0_1px_var(--color-rule)] hover:bg-mist hover:shadow-[inset_0_0_0_1px_var(--color-ink)]; transition: background-color 200ms, box-shadow 200ms, scale 120ms; }
+  .round:active { scale: 0.96; }
+  /* Papan putih: isian, ringkasan harga, dan papan di atas peta. */
+  .plate { @apply rounded-2xl bg-white; box-shadow: 0 0 0 1px var(--color-rule), 0 1.25rem 2.5rem -1.5rem rgb(11 22 38 / 0.35); }
+  .field { @apply min-h-13 w-full min-w-0 rounded-xl border border-slate/60 bg-white px-4 py-2.5 text-ink; transition: border-color 180ms, box-shadow 180ms; }
+  .field:hover { @apply border-ink; }
+  .field[aria-invalid="true"] { @apply border-red ring-1 ring-red; }
+  .link { @apply font-bold text-red underline decoration-2 underline-offset-4 hover:text-red-deep; }
+  .link-light { @apply font-bold text-white underline decoration-2 underline-offset-[6px]; }
+  /* Tautan berdiri sendiri di samping judul atau di kaki halaman, cukup tinggi untuk jari. */
+  .go { @apply inline-flex min-h-11 items-center gap-1 underline decoration-transparent decoration-2 underline-offset-[6px] hover:decoration-current; transition: text-decoration-color 180ms; }
+}

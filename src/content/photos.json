@@ -1,0 +1,177 @@
+{
+  "fuji-chureito": {
+    "width": 2560,
+    "height": 1440,
+    "blur": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAwBACdASoUAAsAPu1iqU2ppaOiMAgBMB2JbACsEf/gPKOimnYpukrmjlwA/pEw3EauSSibZA2TbGqCxQlmbw5Hk1f5R5qWFhCTbZP7qk6gBrG/cztDjXfbvc81G/xk8UJh3GYG59DOrvzfpjWHZSEq8/Z4pU2z0P7ooAplFhQAAA=="
+  },
+  "fuji-danau": {
+    "width": 2560,
+    "height": 1440,
+    "blur": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAwBACdASoUAAsAPu1iqU2ppaQiMAgBMB2JQBOkC8k/wHv/Z2wNK6NzyHAA/t/48UgR7bb6KkW8JemO9Pgno0ndaa3zSC3B5tayoxO/khoHUkzgcoUx1OAc6BjqqjsBHmHVXq3Vohty+oEX8y8HB+WHzG7LAAAA"
+  },
+  "kereta": {
+    "width": 2560,
+    "height": 1707,
+    "blur": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADwAwCdASoUAA0APu1iqU2ppaQiMAgBMB2JaAC+SBb2bZU6875jYbsAAOHyPdR5ISaRBDm6+Q3go79+te18OWCCGC5KbtIdR2rq4Ccy8+XExf8LImDTGXaxaGV70tMI7LmJ9OLbxaaADdUiKb+NAvjx6cgH9OV6ozTGPlgJnEMvcitJQAA="
+  },
+  "kereta-danau": {
+    "width": 2560,
+    "height": 1440,
+    "blur": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAABwBACdASoUAAsAPu1iqU2ppaQiMAgBMB2JQBOkEUk/0CwC/qupdtGrSUzNgAD+4M99ELvwpfsrGf/JugfYL6BPEUK+mSEo0AudQWqQgUd0UXN4wgzj66rCfXkLQA+uSn2gDoRb/Jbl9iS9W6lHAM2wi/PciQaAAAA="
+  },
+  "kyoto-fushimi": {
+    "width": 1920,
+    "height": 1280,
+    "blur": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAABwBACdASoUAA0APu1iqU2ppaOiMAgBMB2JbACdMoRwACWX+tcPYYG9jnw/AAD+0RBEICG3sdj7UMpQyz9yfJnJleD5JNSC7THWt4cjMSC5VAHvj8UWnS5DhZuVt8wlEtv6IDVfBHcYJoxyqsg0o5jzNfAGFz666oEAAA=="
+  },
+  "kyoto-kinkakuji": {
+    "width": 589,
+    "height": 510,
+    "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADwAQCdASoQAA4AA4BaJbACdH8AGB/aIAAA3mRGdrve1yEW42MpyCc2X2ZkdcyC3tD8iqX/VXFqsKO6hoaVVmyvkScU/svBVaCsFtxci3vh+F5cKQtwLHFy4CFUDuAA"
+  },
+  "kyoto-sakura": {
+    "width": 1920,
+    "height": 1080,
+    "blur": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAAAQBACdASoUAAsAPu1iqU2ppaOiMAgBMB2JZQDA3BerRmOeo6pJXNWiwAD+wDfBiJTE2yYVQkERdKkCRhicdtSoWznAdRDHnRQniCOJBdDNGtuLQbpVnGSKh56ZWiJUwc7+DIXJ5hRJfy1tOQhD8PrrY/5sGiYMv53hIBQ9SlhoAAAA"
+  },
+  "kyoto-senja": {
+    "width": 1920,
+    "height": 1080,
+    "blur": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQBACdASoUAAsAPu1iqU2ppaOiMAgBMB2JZQDE2CIhCKLlRaZPwMiQAADiBu7wNXLtLWZ73si/q0fPKVoO8Ac0fsvEd8aE9hBiU9QAlXxHnNCgfPbWfVNcuF8AAA=="
+  },
+  "kyoto-yasaka": {
+    "width": 1920,
+    "height": 1281,
+    "blur": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAwBACdASoUAA0APu1iqU2ppaQiMAgBMB2JYgCdFKqgLeL6Zm8RMorU9FAA/sJ/19R7o3YTtoBjTKsHrke32srrC5vughGs++9BrsFricl2serzEu0BnLBKJfEQq8RTlBt7y/pqRolgONHInZ5ApnORJk/3lmsXp/N+W/HV1+3i0gv0AAA="
+  },
+  "nara-kasuga": {
+    "width": 2560,
+    "height": 1968,
+    "blur": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAACQBACdASoSAA4APu1iqU2ppaOiMAgBMB2JZACdMoGv/gNr3HKoSYLRWHLAeAAA/tx2S7jnVdSmhLjvawOAb9iUyaKyG1KDblOITCFPg0jTwW2X2w6qsYZGOEURuyyJeCzlXCCil4ZJ0PzYTy1tGD5hAfnLpKw1/lyIdDDbmldCsXw1nMeXEJQ/Pewou4AmhqArKdaAAAA="
+  },
+  "nara-lampion": {
+    "width": 2560,
+    "height": 1920,
+    "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQBACdASoTAA4APu1iqU2ppaOiMAgBMB2JQBOmUABqUNZHwrhG0AnFAAD+9CjW9fTquKRquhmBmr87qpl7tQ4ruAm07V/XzouKYs0EctAAuj0Bi56Lu/d3+u0yfVl45SAAAA=="
+  },
+  "nara-momiji": {
+    "width": 2560,
+    "height": 1707,
+    "blur": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAADQAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JaACdACB/yZuL4d5thwAA9rSMsMi2spaJmFVuqxqAcM2bhESs/enSAufYqWxBCjD86fI/85qRXZyKGHP/eoMWIGX+Xh8h61RAagwk9ntDH24+YPZ6iF706VExWHYPkX0TEcgAAAA="
+  },
+  "nara-patung": {
+    "width": 2560,
+    "height": 1707,
+    "blur": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JYwCdMoADCmzcg8NpD1gAAP7QPQwSSf1JAsGvX9z/YPRLpEAijbqim4lFb9LFv5F4Fwz0ubOF11ABSX768+geKoRQAcgixsbZjpuUZ6Xgvo2fqdM5BFQc/GF6LwAA"
+  },
+  "nara-todaiji": {
+    "width": 1600,
+    "height": 1066,
+    "blur": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JYgCdABn3NCACN48V+AAA/Stx1x/mFavGItnGiLVAIydxBlZmns/PKrOE8dFvWm7xlOfaFnyY+CwS0nFfDf7FOI5rT0Kj1WzrT6+KYqzPvORpWAA="
+  },
+  "osaka-dotonbori": {
+    "width": 2560,
+    "height": 1708,
+    "blur": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAwBACdASoUAA0APu1iqU2ppaOiMAgBMB2JbACdMoR8r6SAI11hlroT4wAA/iWMXtugAvHktzc5ZIGOPkHvR3dOoNPA1JqYr04ReUAyAm+ZATz3Onfillu5jzG+5GGNHA+Yb2yXRtlzg25CPEghy3XH9koqWcf8Y5ChaFXTDwLkRmbU1B39HI88MAAAAA=="
+  },
+  "osaka-kastil": {
+    "width": 2560,
+    "height": 1707,
+    "blur": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADQAwCdASoUAA0APu1iqU2ppaQiMAgBMB2JQBdgBH9TAbbtyU1MjKgA/u1xd4mS+HHnWXi5y+iXnszFF7F8IkFL7jAgjFct4iFjRFw77eo3cYBWIr7dTqdTlInkIq2nvtKvuIRqTSAiXKgT0ik2vm4P4vF58SSTG0k+RfImVoGdxW/5LSUXDv8AAAA="
+  },
+  "osaka-malam": {
+    "width": 2560,
+    "height": 1764,
+    "blur": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAADwAwCdASoUAA4APu1iqU2ppaOiMAgBMB2JYgCdAB52UCzKFptgPJIAAP7maeqniXDIz4v7q+GJfVVgiB/iQHEoG+PUYxJIMMbkJCFXgwxhaB3BGTtIXEcAyLroBDYEShDsGH5RnhCCi+asLIAw+MRVEA3N9WYneKNiVeBR07x4uzZ8AAAAAA=="
+  },
+  "osaka-shinsekai": {
+    "width": 2560,
+    "height": 1706,
+    "blur": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADwAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JQBOmUAnAA6vle/Kzu+iEAP7Q45IoDfJIkRkVF0JeteI8AZd/Ck52uvEv7QDcdjZYXo57yhXYbR0nPvJeI/RyZRhg5HanR4xAyuzCRtQkucAHMWQGkAAA"
+  },
+  "osaka-universal": {
+    "width": 750,
+    "height": 422,
+    "blur": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAwBACdASoUAAsAPu1iqU2ppaOiMAgBMB2JZgCdMoAltQ0BMKFUb5Mei/QA/sdCGNYT7suCAUTfqqY7Lsmbap0gsXJ9mO3eJ4+Iv2YmnBoDMCVgtm/OIAcE/B3sLpiXfhsKxhku2t+1QQkIgljJ8LNv5mN7t5ox2URawY7I1buR8wOYAAA="
+  },
+  "shibuya-crossing": {
+    "width": 2560,
+    "height": 1707,
+    "blur": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JZQCdACa8lqxeSZDCAAD+gdqD9up3PNglXhOYnZ+foN5bt6En07YV/YnzSdPr5TS0zSQpdnvEIPpSeW3p/pWOz1bGwdz8DgNwmsfl/zY1FAAA"
+  },
+  "shibuya-malam": {
+    "width": 2400,
+    "height": 1601,
+    "blur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADQAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JSvPowsQuWkP8ChCKO1gA/u7a9+Jsu18IFtmkU6FNrMONAh1nKz7OfeowFHXU5wv7BvJvfcJMmp/WtKH6/80GMDsRmDjzA+k1IMJ8C2AAAA=="
+  },
+  "shibuya-meiji": {
+    "width": 1360,
+    "height": 1020,
+    "blur": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAACwAwCdASoTAA4APu1iqU2ppaOiMAgBMB2JbAC7IExAdZwsnacDAAD9qey/mKe7IqxmCZhRzajvLAKSxz/xwGZcbHZLO9Jm8LH58nodTNc9owVhjsUzourSfqKAwAXg98aV68f+rbrPf0Io/ER4iXecAbqjMyoP7CaHwpmGN8gFDDeGcc1nEVN/a6Eot1DOAAA="
+  },
+  "shibuya-takeshita": {
+    "width": 2048,
+    "height": 1365,
+    "blur": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAADQAwCdASoUAA0APu1iqU2ppaQiMAgBMB2JZQC3uBSQzuVIHhH+QxAA/olyT9gRyRRiMWKFykvnenXH68gGZw713Rtqr3qhb5Y6Npj/Geu/HU2Hwi3VmMm6S5lYezwPUDhQAboff7fm3/3o1JA+8p12N34tgerfQjTnqHqQfAAAAA=="
+  },
+  "shibuya-yoyogi": {
+    "width": 1360,
+    "height": 1020,
+    "blur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADwAwCdASoTAA4APu1iqU2ppaOiMAgBMB2JZgCdABoym1b+HiK6DNYAAP7FeIcfSJE5x2s0bw5TirGxSnD/IvYg4WTgbhdKErYB3sMmTTVX3cEMH8LMSCgZKY0zPe7AciLjre5fJGPwAA=="
+  },
+  "tokyo-akihabara": {
+    "width": 982,
+    "height": 652,
+    "blur": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABwBACdASoUAA0APu1iqU2ppaOiMAgBMB2JbACdMoHgz5/8BEd8yJnBcf6nAAD+Rh/k/8rw7KRQPo5CloLaZuZVupvzoI+uM14xn6LKpVEk5gNXDD+O7rr6pMqP4qwl42PitbGVzFuAhsbFn7YmOfqRjhuK0nITeUlZ0uscZC/THe7a3P/PzwIyrpj3MNcSfBZvdtt9AAA="
+  },
+  "tokyo-malam": {
+    "width": 2400,
+    "height": 1598,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JQBOmUABoWu9/9cKhzVQA8gh8ekql9FCfcqWTcLgbFZWnoCF/jgKgVr4FCi5n2IJLVY0HeyIAAA=="
+  },
+  "tokyo-menara": {
+    "width": 1360,
+    "height": 908,
+    "blur": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADQAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JYgCdMoMljEbeNAhNgXAA/gTjgrM/+HD/Iep4IDDHzD4Y3SMQl25lco4Ln/iKF93e9ftIXLsQw7fmgdJl7wmqiJPl7virGKEwyyrDxirhzZaszgoDP5jk2eIq/1Bi0mjy1cAA"
+  },
+  "tokyo-sensoji": {
+    "width": 1360,
+    "height": 907,
+    "blur": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAAAwBACdASoUAA0APu1iqU2ppaOiMAgBMB2JbACdMoMlsnbAd2y/S7Y8sJYA/sEcVl8/Hnc2mKgVR0kcLHy7Zhbu5aiF+P486WZJ6GMUcqbuIe3DQqYdK9wi1/Beu9Z1whqVsnIqzuh0qcfcMKxwaF+d39vliw4/fykV7ADVZktbgZHAosZBEOcbYYTrr4tRIymeTMSxM8fwAA=="
+  },
+  "tokyo-skytree": {
+    "width": 1360,
+    "height": 907,
+    "blur": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAABwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JZwCsAA0Iidw4oKwA/ncWuwqfzCOf4hLnslEKUuXNc7/WJV7gdvUq3czBj9zghsupLMD+833ZutV4ba/1FJsfZ8QF8/QLniCt8CiYRvyIa84A"
+  },
+  "urayasu-arabian": {
+    "width": 2560,
+    "height": 1658,
+    "blur": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADQAwCdASoUAA0APu1iqU2ppaQiMAgBMB2JYwCsACHaFTRPJE+rFdAA/smnoBEtcnzZWxL1nPIUqRY3ulKYkDIOrp7HM/UctWyPyGu1ZxmTmbp+R6X8Cw86Z1orc1LUkAI3ABiukRvVZoAA"
+  },
+  "urayasu-disneysea": {
+    "width": 2560,
+    "height": 1920,
+    "blur": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAAAQBACdASoTAA4APu1iqU2ppaOiMAgBMB2JZACdEf/gK2WMtWtDFUTiwAD+1Y/AzNlZLeTbLwEvmYFplZjNaL/wl30dt9HJmSzH0JGLEUMy/l+tqmjyR0VFIzA6tnNmpEe+Cckc2eM3eltmGuEvjSBRbuGNEm11iZu+weDcWZuzBXWZsB3vYgIAAAA="
+  },
+  "urayasu-kapal": {
+    "width": 2560,
+    "height": 1920,
+    "blur": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAQBACdASoTAA4APu1iqU2ppaOiMAgBMB2JZQAAUrcxhsf2CyPaqhstkAD+2GA2UhxqijOo755RokVQnIIWaHrtA0GKvCLVtzKk/26g92D7VHFn7dQU4hj+4/ODO3ixC8Z9bKUD8WAmjgmNpejHhiyolN/T8+tAAAA="
+  },
+  "urayasu-kastil-malam": {
+    "width": 2560,
+    "height": 1707,
+    "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADQAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JZQDE6f/gPI+zlRGXEvYA/vQiiWJBR+9hKlehUFgyEKi2i8u9y9a2Fh14ZpAdg9DuVKDx7fJ68+wNef37wv74MEiER2AA"
+  },
+  "urayasu-kastil-siang": {
+    "width": 2560,
+    "height": 1707,
+    "blur": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAABQBACdASoUAA0APu1iqk2ppaQiMAgBMB2JbACdGurwQAB0hZurVvfOcu4gAN4zaSWpCfdaFbb69HwRgB4isacNoM7evRH+UgfQDUcy5T5/OpYKmnxsf5Lr5kjeLW9zWhKZeQUNLa+KomXPwrIgQI3D1mYn2aoW5Ck3H+zGGV69Wooh9SGAAA=="
+  },
+  "urayasu-pelabuhan": {
+    "width": 2560,
+    "height": 1707,
+    "blur": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JQBOmUABf4VRtyKv/MnjgAPJCaCFLY8O606h5IQ14AZpRxggUePWg1ft26r0n2Oe+jX8kZVVrkx7UlyKYJXCepoZUU5P+cdnXVxjAAAA="
+  }
+}

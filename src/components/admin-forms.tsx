@@ -1,0 +1,42 @@
+"use client";
+
+import { useActionState } from "react";
+import { cancelBookingAsAdmin, finishBooking, toggleMessageRead, updatePackage } from "@/actions/admin";
+import type { PhotoId } from "@/scene/places";
+import { Submit } from "./form-parts";
+import { Photo } from "./photo";
+
+export function PackageEditor({ slug, name, photo, price, seats, active }: { slug: string; name: string; photo: PhotoId; price: number; seats: number; active: boolean }) {
+  const [state, action] = useActionState(updatePackage.bind(null, slug), {});
+  const error = state.errors?.price ?? state.errors?.seats;
+  return (
+    <form action={action} noValidate className="grid grid-cols-2 items-end gap-x-5 gap-y-4 rounded-2xl bg-white p-4 sm:p-5 xl:grid-cols-[2.4fr_1.2fr_0.7fr_auto_auto]">
+      <div className="col-span-2 flex items-center gap-4 self-center xl:col-span-1">
+        <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl bg-rule"><Photo id={photo} alt="" sizes="6rem" className="object-cover" /></div>
+        <h2 className="text-lg font-bold">{name}</h2>
+      </div>
+      <label className="text-sm">Harga per orang<input name="price" type="number" inputMode="numeric" defaultValue={state.values?.price ?? price} aria-invalid={!!state.errors?.price} className="field mt-1 text-base" /></label>
+      <label className="text-sm">Kursi<input name="seats" type="number" inputMode="numeric" defaultValue={state.values?.seats ?? seats} aria-invalid={!!state.errors?.seats} className="field mt-1 text-base" /></label>
+      <label className="flex min-h-13 items-center gap-2"><input name="active" type="checkbox" defaultChecked={state.values ? !!state.values.active : active} className="size-5 accent-red" />Dijual</label>
+      <Submit pending="Menyimpan…">Simpan</Submit>
+      <p role="status" className={`col-span-full text-sm font-bold empty:hidden ${error ? "text-red" : "text-ticket-deep"}`}>{error ?? state.message}</p>
+    </form>
+  );
+}
+
+export function BookingControls({ id, status, code }: { id: number; status: string; code: string }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {status === "dibayar" && <form action={finishBooking.bind(null, id)}><Submit pending="…" className="btn btn-small btn-main">Tandai selesai</Submit></form>}
+      {(status === "dibayar" || status === "menunggu") && (
+        <form action={cancelBookingAsAdmin.bind(null, id)} onSubmit={(e) => { if (!confirm(`Batalkan pesanan ${code}?`)) e.preventDefault(); }}>
+          <Submit pending="…" className="btn btn-small btn-plain">Batalkan</Submit>
+        </form>
+      )}
+    </div>
+  );
+}
+
+export function ReadToggle({ id, read }: { id: number; read: boolean }) {
+  return <form action={toggleMessageRead.bind(null, id)}><Submit pending="…" className="btn btn-small btn-plain">{read ? "Tandai belum dibaca" : "Tandai sudah dibaca"}</Submit></form>;
+}
