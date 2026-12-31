@@ -1,16 +1,20 @@
 "use client";
 
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { flushSync } from "react-dom";
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
+import type { Photo as PhotoData } from "@/content/alts";
+import type { Destination } from "@/content/destinations";
 import photos from "@/content/photos.json";
-import type { Destination, Photo as PhotoData } from "@/content/destinations";
+import { useLocale } from "@/i18n/client";
+import { sound } from "@/sound/sound";
 import { Photo } from "./photo";
 
 const ratioOf = (p: PhotoData) => photos[p.id].width / photos[p.id].height;
 
 /** Rol foto yang bisa ditarik ke samping, dengan satu video di ujungnya. Foto yang dibuka membesar dari tempatnya. */
 export function Gallery({ items, name, video }: { items: PhotoData[]; name: string; video: Destination["video"] }) {
+  const { t } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const strip = useRef<HTMLUListElement>(null);
   const thumbs = useRef<(HTMLElement | null)[]>([]);
@@ -33,6 +37,7 @@ export function Gallery({ items, name, video }: { items: PhotoData[]; name: stri
       const target = to();
       if (target) target.style.viewTransitionName = "galeri";
     });
+    transition.ready.catch(() => {}); // Dibuka dan ditutup cepat: yang lama dilewati, dan itu tidak apa-apa.
     transition.finished.finally(() => {
       delete document.documentElement.dataset.galeri;
       const target = to();
@@ -40,7 +45,6 @@ export function Gallery({ items, name, video }: { items: PhotoData[]; name: stri
     });
   };
   const open = (i: number) => {
-    if (drag.current.moved) return;
     swap(thumbs.current[i]!, () => stage.current, () => {
       flushSync(() => setIndex(i));
       dialog.current?.showModal();
@@ -62,6 +66,8 @@ export function Gallery({ items, name, video }: { items: PhotoData[]; name: stri
     }
     if (d.moved) strip.current!.scrollLeft = d.at - by;
   };
+  /** Lepasan tarikan bukan ketukan. Enter dari papan ketik (detail 0) selalu berlaku. */
+  const sift = (e: MouseEvent) => { if (drag.current.moved && e.detail) { e.preventDefault(); e.stopPropagation(); } };
   const release = () => {
     drag.current.down = false;
     strip.current!.style.scrollSnapType = "";
@@ -69,20 +75,20 @@ export function Gallery({ items, name, video }: { items: PhotoData[]; name: stri
 
   return (
     <section>
-      <div className="wrap mb-8 flex items-end justify-between gap-6">
-        <h2 className="title-section">{name} dari dekat</h2>
+      <div className="wrap mb-5 flex items-end justify-between gap-6 lg:mb-8">
+        <h2 className="title-section">{t(`${name} dari dekat`, `${name} up close`)}</h2>
         <div className="flex gap-2 max-sm:hidden">
-          <button type="button" aria-label="Geser ke kiri" onClick={() => slide(-1)} className="round"><ChevronLeft aria-hidden /></button>
-          <button type="button" aria-label="Geser ke kanan" onClick={() => slide(1)} className="round"><ChevronRight aria-hidden /></button>
+          <button type="button" aria-label={t("Geser ke kiri", "Scroll left")} onClick={() => slide(-1)} className="round"><ChevronLeft aria-hidden /></button>
+          <button type="button" aria-label={t("Geser ke kanan", "Scroll right")} onClick={() => slide(1)} className="round"><ChevronRight aria-hidden /></button>
         </div>
       </div>
-      <ul ref={strip} onPointerDown={grab} onPointerMove={pull} onPointerUp={release} onPointerLeave={release} className="strip cursor-grab select-none active:cursor-grabbing">
+      <ul ref={strip} onPointerDown={grab} onPointerMove={pull} onPointerUp={release} onPointerLeave={release} onClickCapture={sift} className="strip cursor-grab select-none active:cursor-grabbing">
         {items.map((p, i) => (
           <li key={p.id}>
             <button
               type="button"
               ref={(el) => { thumbs.current[i] = el; }}
-              aria-label={`Perbesar foto: ${p.alt}`}
+              aria-label={`${t("Perbesar foto", "Enlarge photo")}: ${p.alt}`}
               onClick={() => open(i)}
               style={{ aspectRatio: ratioOf(p) }}
               className="reel"
@@ -103,18 +109,18 @@ export function Gallery({ items, name, video }: { items: PhotoData[]; name: stri
                 referrerPolicy="strict-origin-when-cross-origin"
               />
             ) : (
-              <button type="button" onClick={() => !drag.current.moved && setPlaying(true)} aria-label={`Putar video: ${video.title}`} className="absolute inset-0 grid place-items-center">
+              <button type="button" onClick={() => { sound.off(); setPlaying(true); }} aria-label={`${t("Putar video", "Play video")}: ${video.title}`} className="absolute inset-0 grid place-items-center">
                 <Photo id={video.poster} alt="" sizes="(min-width: 640px) 36rem, 86vw" draggable={false} />
                 <span className="relative grid size-16 place-items-center rounded-full bg-white text-red shadow-lg"><Play aria-hidden className="ml-1 size-7 fill-current" /></span>
               </button>
             )}
           </div>
-          <p className="mt-2 text-sm text-slate">{video.title}. Diputar dari YouTube.</p>
+          <p className="mt-2 text-sm text-slate">{video.title}. {t("Diputar dari YouTube.", "Plays from YouTube.")}</p>
         </li>
       </ul>
       <dialog
         ref={dialog}
-        aria-label="Galeri foto"
+        aria-label={t("Galeri foto", "Photo gallery")}
         onClick={(e) => e.target === e.currentTarget && close()}
         onCancel={(e) => { e.preventDefault(); close(); }}
         onKeyDown={(e) => { if (e.key === "ArrowRight") move(1); if (e.key === "ArrowLeft") move(-1); }}
@@ -126,9 +132,9 @@ export function Gallery({ items, name, video }: { items: PhotoData[]; name: stri
           </div>
           <div className="mx-auto flex w-full max-w-5xl items-center gap-2">
             <p aria-live="polite" className="grow px-2 font-bold">{photo.alt}</p>
-            <button type="button" aria-label="Foto sebelumnya" onClick={() => move(-1)} className="round shrink-0"><ChevronLeft aria-hidden /></button>
-            <button type="button" aria-label="Foto berikutnya" onClick={() => move(1)} className="round shrink-0"><ChevronRight aria-hidden /></button>
-            <button type="button" aria-label="Tutup galeri" onClick={close} className="round shrink-0"><X aria-hidden /></button>
+            <button type="button" aria-label={t("Foto sebelumnya", "Previous photo")} onClick={() => move(-1)} className="round shrink-0"><ChevronLeft aria-hidden /></button>
+            <button type="button" aria-label={t("Foto berikutnya", "Next photo")} onClick={() => move(1)} className="round shrink-0"><ChevronRight aria-hidden /></button>
+            <button type="button" aria-label={t("Tutup galeri", "Close gallery")} onClick={close} className="round shrink-0"><X aria-hidden /></button>
           </div>
         </div>
       </dialog>

@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Kelasnya hanya dicari di src, supaya berkas lain di proyek ini tidak ikut menambah CSS. */
+@import "tailwindcss" source("..");
 
 @theme {
   --font-sans: var(--font-body), "Hiragino Sans", "Yu Gothic UI", sans-serif;
@@ -25,8 +26,26 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
+/* Tiga susunan: HP di bawah 48rem, tablet sampai 64rem, lalu layar lebar. Tablet besar yang dipegang tegak (iPad Pro, 1024 piksel) tetap memakai susunan tablet,
+   jadi "layar lebar" berarti 64rem mendatar atau 80rem ke atas. Varian lg: dan not-lg: mengikuti batas yang sama dengan @media di berkas styles. */
+@custom-variant lg { @media (((min-width: 64rem) and (orientation: landscape)) or (min-width: 80rem)) { @slot; } }
+
 @layer base {
-  :root { --bar: 4.5rem; }
+  /* --bar tinggi header, --tabs tinggi menu bawah di HP, --side jarak isi ke tepi layar. */
+  :root { --bar: 4.5rem; --tabs: 0px; --side: 3rem; }
+  @media (max-width: 63.99rem), (max-width: 79.99rem) and (orientation: portrait) { :root { --bar: 4rem; --side: max(2rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); } }
+  @media (max-width: 47.99rem) {
+    :root { --bar: 3.5rem; --side: 1.25rem; }
+    :root:has(.tab-bar) { --tabs: calc(3.75rem + env(safe-area-inset-bottom, 0px)); }
+    /* HP kecil yang dipegang mendatar: menu bawahnya satu baris pendek. */
+    @media (max-height: 30rem) { :root:has(.tab-bar) { --tabs: calc(2.9rem + env(safe-area-inset-bottom, 0px)); } }
+    /* Halaman yang punya bilah tombolnya sendiri di bawah, misalnya harga paket, tidak memakai menu bawah. */
+    :root:has(.page-bar) { --tabs: 0px; }
+  }
+  /* HP mendatar: layarnya pendek, jadi headernya ikut tipis. */
+  @media (max-width: 63.99rem) and (max-height: 30rem) { :root { --bar: 3.25rem; } }
+  /* Monitor besar: di atas 1920 piksel semuanya ikut membesar, sampai seperempatnya di 2560 piksel, supaya isinya tidak mengecil di tengah layar. */
+  html { font-size: clamp(100%, 100% + (100vw - 120rem) * 0.00625, 125%); }
   html { scroll-padding-top: calc(var(--bar) + 1rem); scrollbar-color: var(--color-slate) var(--color-mist); }
   body { @apply bg-white text-ink antialiased; line-height: 1.65; caret-color: var(--color-red); }
   main { padding-top: var(--bar); }
@@ -34,6 +53,8 @@
   h1, h2, h3 { @apply font-bold tracking-tight text-balance; line-height: 1.2; }
   p { @apply text-pretty; }
   button, [type="submit"], summary, select { cursor: pointer; }
+  /* Tanpa kotak abu-abu bawaan saat disentuh: tiap tombol dan kartu punya keadaan ditekannya sendiri. */
+  a, button, label, summary, [role="option"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   button:disabled { cursor: not-allowed; opacity: 0.6; }
   :focus-visible { outline: 3px solid var(--color-red); outline-offset: 3px; }
   :is(.scene, .on-night) :focus-visible { outline-color: var(--color-lamp); }
@@ -43,21 +64,26 @@
 }
 
 @layer components {
-  .wrap { @apply mx-auto w-full max-w-[88rem] px-5 sm:px-8 lg:px-12; }
+  .wrap { @apply mx-auto w-full max-w-[88rem]; padding-inline: var(--side); }
   /* Jarak antarbagian yang sama di semua halaman. */
-  .part { @apply py-20 sm:py-24 lg:py-32; }
+  .part { @apply py-12 md:py-16 lg:py-32; }
   .title-page { @apply font-display text-[clamp(2.375rem,4.6vw,4.75rem)] leading-[1.12] tracking-[-0.02em]; }
   .title-section { @apply font-display text-[clamp(2rem,3.6vw,3.75rem)] leading-[1.14] tracking-[-0.02em]; }
   .title-item { @apply font-display text-2xl leading-[1.25] tracking-[-0.01em]; }
   .price { @apply font-display text-2xl leading-tight tracking-[-0.01em] whitespace-nowrap; }
+  @media (max-width: 63.99rem), (max-width: 79.99rem) and (orientation: portrait) {
+    .title-page { font-size: clamp(2.125rem, 1.5rem + 2.6vw, 2.875rem); }
+    .title-section { font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.25rem); }
+    .title-item { font-size: 1.3125rem; }
+  }
   /* Header tembus pandang selama masih ada pemandangan pembuka di bawahnya. */
   .site-header { @apply fixed inset-x-0 top-0 z-40 bg-white text-ink; box-shadow: 0 1px 0 var(--color-rule); transition: translate 300ms var(--ease-out), background-color 300ms, color 300ms, box-shadow 300ms; }
-  body:has([data-hero]) .site-header:not([data-solid="true"], :has([aria-expanded="true"])) { @apply bg-transparent text-white shadow-none; --bar-line: white; }
+  body:has([data-hero]) .site-header:not([data-solid="true"]) { @apply bg-transparent text-white shadow-none; --bar-line: white; }
   .site-header[data-away="true"]:not(:focus-within) { translate: 0 -101%; }
   .wordmark { @apply font-display tracking-[-0.015em]; }
   .wordmark > span { position: relative; }
   .wordmark > span::before { content: ""; position: absolute; left: 50%; bottom: calc(50% + 0.26em); width: 0.24em; aspect-ratio: 1; translate: -44% 0; border-radius: 50%; background: var(--color-red); }
-  .btn { @apply inline-flex min-h-13 items-center justify-center gap-2.5 rounded-xl px-6 font-bold whitespace-nowrap; transition: background-color 180ms, color 180ms, box-shadow 180ms, scale 120ms; }
+  .btn { @apply inline-flex min-h-12 lg:min-h-13 items-center justify-center gap-2.5 rounded-xl px-6 font-bold whitespace-nowrap; transition: background-color 180ms, color 180ms, box-shadow 180ms, scale 120ms; }
   .btn:active:not(:disabled) { scale: 0.98; }
   .btn-main { @apply bg-red text-white hover:bg-red-deep; }
   .btn-plain { @apply bg-white text-ink ring-1 ring-inset ring-slate/60 hover:bg-mist hover:ring-ink; }

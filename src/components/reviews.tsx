@@ -1,59 +1,70 @@
-import Link from "next/link";
 import { Star } from "lucide-react";
+import { getCity } from "@/content/cities";
 import { getTravelPackage } from "@/content/packages";
-import { dateTime } from "@/lib/format";
-import { packageName, type Review } from "@/lib/packages";
+import { Link } from "@/i18n/client";
+import { getLocale } from "@/i18n/server";
+import { isoInJakarta, stampDate } from "@/lib/format";
+import type { Review } from "@/lib/packages";
 import { Photo } from "./photo";
+import { Stamp } from "./stamps";
+import "@/app/styles/mail.css";
 
-export function Stars({ value }: { value: number }) {
+export async function Stars({ value }: { value: number }) {
+  const { t } = await getLocale();
   return (
-    <span role="img" aria-label={`${value} dari 5 bintang`} className="flex gap-0.5">
+    <span role="img" aria-label={t(`${value} dari 5 bintang`, `${value} out of 5 stars`)} className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map((n) => <Star key={n} aria-hidden className={`size-5 ${n <= value ? "fill-red text-red" : "text-rule"}`} />)}
     </span>
   );
 }
 
-export function ReviewList({ reviews }: { reviews: Review[] }) {
+/** Cap stasiun kota terakhir di perjalanan itu, pada tanggal ulasannya ditulis. */
+function Mark({ review }: { review: Review }) {
+  const city = getCity(getTravelPackage(review.package_slug, "id")?.cities.at(-1) ?? "");
+  return city && <span aria-hidden style={{ color: city.color }} className="mail-mark"><Stamp slug={city.slug} date={stampDate(review.created_at, "Asia/Jakarta")} /></span>;
+}
+
+/** Ulasan di halaman paket: sisi tulisan kartu posnya saja, karena fotonya sudah ada di halaman itu. */
+export async function ReviewList({ reviews }: { reviews: Review[] }) {
+  const { longDate } = await getLocale();
   return (
-    <ul className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+    <ul className="mails" data-plain>
       {reviews.map((r) => (
-        <li key={r.id}>
-          <Stars value={r.rating} />
-          <p className="mt-4 break-words whitespace-pre-line">{r.body}</p>
-          <p className="mt-3 font-bold">{r.author}</p>
-          <p className="text-sm text-slate">{dateTime(r.created_at)}</p>
+        <li key={r.id} className="mail">
+          <figure className="mail-text">
+            <Mark review={r} />
+            <Stars value={r.rating} />
+            <blockquote className="mail-story">{r.body}</blockquote>
+            <figcaption className="mt-4"><b className="block">{r.author}</b><span className="text-sm text-slate">{longDate(isoInJakarta(r.created_at))}</span></figcaption>
+          </figure>
         </li>
       ))}
     </ul>
   );
 }
 
-/** Ulasan di beranda: yang terbaru besar di samping foto perjalanannya, sisanya menyusul di bawah. */
-export function FeaturedReviews({ reviews }: { reviews: Review[] }) {
-  const [first, ...rest] = reviews;
-  if (!first) return null;
-  const trip = getTravelPackage(first.package_slug);
+/** Ulasan sebagai kartu pos yang sudah sampai di rumah: foto perjalanannya, ceritanya, dan cap stasiun kotanya. */
+export async function FeaturedReviews({ reviews, fresh }: { reviews: Review[]; /** Baru saja dikirim, jadi capnya terlihat ditekan. */ fresh?: boolean }) {
+  const { lang } = await getLocale();
   return (
-    <>
-      <figure className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-20">
-        {trip && <div className="pane aspect-[4/3] lg:rounded-[3rem]"><span data-drift="4" className="absolute inset-0"><Photo id={trip.cover.id} alt="" sizes="(min-width: 64rem) 45vw, 100vw" /></span></div>}
-        <div>
-          <Stars value={first.rating} />
-          <blockquote className="mt-5 font-display text-2xl leading-snug break-words whitespace-pre-line sm:text-3xl lg:text-[2.5rem]">{first.body}</blockquote>
-          <figcaption className="mt-6"><b>{first.author}</b>{trip && <>, <Link href={`/paket/${trip.slug}`} className="link">{trip.name}</Link></>}</figcaption>
-        </div>
-      </figure>
-      {rest.length > 0 && (
-        <ul className="mt-14 grid gap-x-14 gap-y-10 md:grid-cols-2">
-          {rest.map((r) => (
-            <li key={r.id} className="border-t border-rule pt-7">
+    <ul className="mails" data-fresh={fresh || undefined}>
+      {reviews.map((r, i) => {
+        const trip = getTravelPackage(r.package_slug, lang);
+        // Beberapa ulasan untuk paket yang sama memakai foto yang berbeda dari perjalanan itu.
+        const views = trip ? [...new Set([trip.cover.id, ...trip.itinerary.map((d) => d.photo.id).filter((p) => p !== "kereta")])] : [];
+        const photo = views[reviews.slice(0, i).filter((x) => x.package_slug === r.package_slug).length % views.length];
+        return (
+          <li key={r.id} className="mail">
+            {photo && <div className="mail-photo"><Photo id={photo} alt="" sizes="(min-width: 64rem) 40vw, 100vw" /></div>}
+            <figure className="mail-text">
+              <Mark review={r} />
               <Stars value={r.rating} />
-              <p className="mt-4 font-display text-xl leading-snug break-words whitespace-pre-line">{r.body}</p>
-              <p className="mt-3"><b>{r.author}</b>, {packageName(r.package_slug)}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
+              <blockquote className="mail-story">{r.body}</blockquote>
+              <figcaption className="mt-auto pt-4"><b className="block">{r.author}</b>{trip && <Link href={`/paket/${trip.slug}`} className="link">{trip.name}</Link>}</figcaption>
+            </figure>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

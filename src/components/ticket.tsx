@@ -1,28 +1,32 @@
 import { getTravelPackage } from "@/content/packages";
-import type { Booking } from "@/lib/bookings";
-import { rupiah, shortDate } from "@/lib/format";
+import { getLocale } from "@/i18n/server";
+import { shownStatus, type Booking } from "@/lib/bookings";
 import { packageName } from "@/lib/packages";
 import { TicketFace } from "./ticket-face";
 
-export function Ticket({ booking, fresh }: { booking: Booking; fresh: boolean }) {
+/** Tiket satu pesanan. Sebelum lunas tiketnya sudah berbentuk, tapi belum dicap; yang batal dicap dan warnanya padam. */
+export async function Ticket({ booking, fresh }: { booking: Booking; fresh: boolean }) {
+  const { lang, t, many, rupiah, shortDate } = await getLocale();
+  const status = shownStatus(booking), paid = status === "dibayar" || status === "selesai", waiting = status === "menunggu";
   const ticket = (
     <TicketFace
-      punched
-      title={packageName(booking.package_slug)}
-      cities={getTravelPackage(booking.package_slug)?.cities ?? []}
+      label={paid ? undefined : t("Tiket sementara", "Provisional ticket")}
+      punched={paid ? t("Lunas", "Paid") : waiting ? undefined : t("Batal", "Void")}
+      title={packageName(booking.package_slug, lang)}
+      cities={getTravelPackage(booking.package_slug, lang)?.cities ?? []}
       cells={[
-        { label: "Berangkat", value: shortDate(booking.depart_on) },
-        { label: "Pulang", value: shortDate(booking.return_on) },
-        { label: "Pemesan", value: booking.contact_name },
-        { label: "Tamu", value: `${booking.guests} orang` },
-        { label: `Dibayar${booking.payment_method ? ` lewat ${booking.payment_method}` : ""}`, value: rupiah(booking.total) },
-        { label: "Kode pesanan", value: booking.code },
+        { label: t("Berangkat", "Departs"), value: shortDate(booking.depart_on) },
+        { label: t("Pulang", "Returns"), value: shortDate(booking.return_on) },
+        { label: t("Pemesan", "Booked by"), value: booking.contact_name },
+        { label: t("Tamu", "Guests"), value: many(booking.guests, "orang", "person", "people") },
+        { label: paid ? t("Dibayar", "Paid") : t("Total", "Total"), value: rupiah(booking.total) },
+        { label: t("Kode pesanan", "Booking code"), value: booking.code },
       ]}
     />
   );
   // Baru lunas: tiket keluar dari celah mesin, seperti di loket stasiun.
   return (
-    <div className="ticket-lift max-w-4xl">
+    <div data-tilt={fresh ? undefined : "4"} data-void={(!paid && !waiting) || undefined} className="ticket-lift">
       {fresh ? (
         <div className="ticket-machine">
           <div className="overflow-hidden px-3 pb-1"><div className="ticket-print">{ticket}</div></div>
@@ -30,6 +34,7 @@ export function Ticket({ booking, fresh }: { booking: Booking; fresh: boolean })
       ) : (
         ticket
       )}
+      <span aria-hidden className="glint" />
     </div>
   );
 }

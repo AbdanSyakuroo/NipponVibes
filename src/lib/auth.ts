@@ -3,6 +3,7 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
+import { localPath, type Lang } from "@/i18n/routes";
 import { one, run } from "./db";
 
 export type User = { id: number; name: string; email: string; role: "user" | "admin" };
@@ -66,23 +67,26 @@ export const getUser = cache(async (): Promise<User | null> => {
   return user ?? null;
 });
 
-export async function requireUser(returnTo: string): Promise<User> {
+/** returnTo: halaman untuk kembali sesudah masuk, dengan alamat Indonesianya. */
+export async function requireUser(returnTo: string, lang: Lang): Promise<User> {
   const user = await getUser();
-  if (!user) redirect(`/masuk?next=${encodeURIComponent(returnTo)}`);
+  if (!user) redirect(localPath(`/masuk?next=${encodeURIComponent(returnTo)}`, lang));
   return user;
 }
 
-export async function requireAdmin(): Promise<User> {
-  const user = await requireUser("/admin");
+export async function requireAdmin(lang: Lang): Promise<User> {
+  const user = await requireUser("/admin", lang);
   if (user.role !== "admin") notFound();
   return user;
 }
 
 /** Hanya izinkan alamat di dalam situs ini, supaya link masuk tidak bisa dipakai untuk mengalihkan ke situs lain. */
-export function safeNext(value: unknown) {
-  if (typeof value !== "string" || !value.startsWith("/")) return "/akun";
+export function safeNext(value: unknown, lang: Lang) {
+  const account = localPath("/akun", lang);
+  if (typeof value !== "string" || !value.startsWith("/") || !URL.canParse(value, "http://internal")) return account;
   const url = new URL(value, "http://internal");
-  return url.origin === "http://internal" ? url.pathname + url.search : "/akun";
+  // "/.//situs.lain" dirapikan menjadi "//situs.lain", dan browser membacanya sebagai alamat situs lain.
+  return url.origin === "http://internal" && !url.pathname.startsWith("//") ? url.pathname + url.search : account;
 }
 
 /** Batas percobaan per kunci dalam 15 menit. Mengembalikan false kalau sudah lewat batas. */

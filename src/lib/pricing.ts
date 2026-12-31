@@ -1,4 +1,4 @@
-import { addons, type AddonId } from "@/content/packages";
+import { addons, type AddonId } from "@/content/addons";
 
 export const MAX_GUESTS = 10;
 export const MIN_LEAD_DAYS = 21;

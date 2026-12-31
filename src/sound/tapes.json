@@ -1,0 +1,82 @@
+{
+  "cap": {
+    "length": 0.5
+  },
+  "danau": {
+    "loop": 19
+  },
+  "datang": {
+    "length": 3.6
+  },
+  "fajar": {
+    "loop": 26
+  },
+  "frasa": {
+    "slot": 6,
+    "count": 5
+  },
+  "hujan": {
+    "loop": 14
+  },
+  "kabin": {
+    "loop": 14
+  },
+  "kayu": {
+    "length": 2.0
+  },
+  "kyoto": {
+    "loop": 14
+  },
+  "laju": {
+    "loop": 5
+  },
+  "lonceng": {
+    "length": 14.75
+  },
+  "malam": {
+    "loop": 15
+  },
+  "nara": {
+    "loop": 14
+  },
+  "nyala": {
+    "length": 2.2
+  },
+  "osaka": {
+    "loop": 18
+  },
+  "sakura": {
+    "length": 19.4
+  },
+  "shibuya": {
+    "loop": 23
+  },
+  "tiba-kyoto": {
+    "length": 8.2
+  },
+  "tiba-nara": {
+    "length": 8.4
+  },
+  "tiba-osaka": {
+    "length": 6.8
+  },
+  "tiba-shibuya": {
+    "length": 6.6
+  },
+  "tiba-tokyo": {
+    "length": 7.6
+  },
+  "tiba-urayasu": {
+    "length": 7.4
+  },
+  "tokyo": {
+    "loop": 19.5
+  },
+  "uguisu": {
+    "slot": 3.6,
+    "count": 4
+  },
+  "urayasu": {
+    "loop": 20.5
+  }
+}

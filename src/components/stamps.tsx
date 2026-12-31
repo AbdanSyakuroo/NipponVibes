@@ -1,8 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { destinations, getDestination, type DestinationSlug } from "@/content/destinations";
+import { cities, getCity, type DestinationSlug } from "@/content/cities";
+import { Link, useLocale } from "@/i18n/client";
+import { stampDate } from "@/lib/format";
+import { sound } from "@/sound/sound";
+import "@/app/styles/stamps.css";
 
 // Stempel stasiun: di Jepang tiap stasiun punya cap sendiri yang bisa dikumpulkan. Koleksinya disimpan di perangkat pengunjung.
 
@@ -14,10 +17,13 @@ const subscribe = (notify: () => void) => {
   addEventListener("storage", notify);
   return () => { listeners.delete(notify); removeEventListener("storage", notify); };
 };
-const read = () => localStorage.getItem(KEY) ?? "{}";
-const parse = (text: string): Collection => { try { return JSON.parse(text) as Collection; } catch { return {}; } };
+/** Pengganti sementara kalau browser melarang situs menyimpan data. */
+let unsaved = "{}";
+const read = () => { try { return localStorage.getItem(KEY) ?? "{}"; } catch { return unsaved; } };
+const parse = (text: string): Collection => { try { return (JSON.parse(text) as Collection | null) ?? {}; } catch { return {}; } };
 const save = (all: Collection) => {
-  localStorage.setItem(KEY, JSON.stringify(all));
+  unsaved = JSON.stringify(all);
+  try { localStorage.setItem(KEY, unsaved); } catch { /* Tetap terkumpul selama halamannya terbuka. */ }
   listeners.forEach((notify) => notify());
 };
 
@@ -34,16 +40,16 @@ const marks: Record<DestinationSlug, React.ReactNode> = {
 };
 
 /** Cap bundar dengan nama kota dan tanggal saat stempelnya diambil. */
-function Stamp({ slug, date }: { slug: DestinationSlug; date?: string }) {
-  const id = `cap-${slug}`;
+export function Stamp({ slug, date }: { slug: DestinationSlug; date?: string }) {
+  const { t } = useLocale(), { name } = getCity(slug)!, id = `cap-${slug}`;
   return (
     <svg viewBox="0 0 160 160" aria-hidden className="size-full" fill="currentColor">
-      <defs><path id={id} d="M80 80m-59 0a59 59 0 1 1 118 0a59 59 0 1 1-118 0" /></defs>
+      <defs><path id={id} d="M80 80m-59 0a59 59 0 1 1 118 0" /><path id={`${id}-bawah`} d="M80 80m-69.5 0a69.5 69.5 0 1 0 139 0" /></defs>
       <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" strokeWidth="4" /><circle cx="80" cy="80" r="49" fill="none" stroke="currentColor" strokeWidth="2" />
       <g transform="translate(35 34) scale(0.9)">{marks[slug]}</g>
       <g className="font-display" fontSize="15.5" fontWeight="600" textAnchor="middle">
-        <text><textPath href={`#${id}`} startOffset="25%">Stasiun {getDestination(slug)!.name}</textPath></text>
-        <text fontSize="13.5" transform="rotate(180 80 80)"><textPath href={`#${id}`} startOffset="25%">{date ?? "NipponVibes"}</textPath></text>
+        <text><textPath href={`#${id}`} startOffset="50%">{t(`Stasiun ${name}`, `${name} Station`)}</textPath></text>
+        <text fontSize="13.5"><textPath href={`#${id}-bawah`} startOffset="50%">{date ?? "NipponVibes"}</textPath></text>
       </g>
     </svg>
   );
@@ -51,19 +57,25 @@ function Stamp({ slug, date }: { slug: DestinationSlug; date?: string }) {
 
 const useStamps = () => parse(useSyncExternalStore(subscribe, read, () => "{}"));
 
-/** Satu cap kecil yang menuju halaman kotanya. */
-function SmallStamp({ slug, date }: { slug: DestinationSlug; date?: string }) {
-  const { name, color } = getDestination(slug)!;
-  return <Link href={`/destinasi/${slug}`} aria-label={`${name}, ${date ? "sudah dicap" : "belum dicap"}`} data-got={date ? "" : undefined} style={{ color }} className="stamp-small"><Stamp slug={slug} date={date} /></Link>;
+/** Satu cap kecil yang menuju halaman kotanya. named: nama kotanya ditulis di bawah cap. */
+function SmallStamp({ slug, date, named }: { slug: DestinationSlug; date?: string; named?: boolean }) {
+  const { t } = useLocale(), { name, color } = getCity(slug)!;
+  return (
+    <Link href={`/destinasi/${slug}`} aria-label={`${name}, ${date ? t("sudah dicap", "stamped") : t("belum dicap", "not stamped yet")}`} data-got={date ? "" : undefined} className={named ? "stamp-link" : ""}>
+      <span data-got={date ? "" : undefined} style={{ color }} className="stamp-small"><Stamp slug={slug} date={date} /></span>
+      {named && <span aria-hidden className="stamp-name"><b>{name}</b>{date ? "" : t("Belum dicap", "No stamp yet")}</span>}
+    </Link>
+  );
 }
 
-/** Seluruh koleksi, di halaman akun. */
+/** Seluruh koleksi, di halaman akun: buku paspor yang terbuka, tiga kota di tiap halamannya. */
 export function StampBook() {
+  const { t } = useLocale();
   const got = useStamps(), count = Object.keys(got).length;
   return (
     <>
-      <p role="status" className="mt-4 text-slate">{count === destinations.length ? "Lengkap! Keenam kota sudah Anda singgahi." : `${count} dari ${destinations.length} terkumpul. Tiap halaman kota punya cap sendiri yang bisa ditekan.`}</p>
-      <ul className="stamp-book">{destinations.map(({ slug }) => <li key={slug}><SmallStamp slug={slug} date={got[slug]} /></li>)}</ul>
+      <p role="status" className="mt-4 text-slate">{count === cities.length ? t("Lengkap! Keenam kota sudah Anda singgahi.", "Complete! You have visited all six cities.") : t(`${count} dari ${cities.length} terkumpul. Tiap halaman kota punya cap sendiri yang bisa ditekan.`, `${count} of ${cities.length} collected. Each city page has its own stamp to press.`)}</p>
+      <ul className="stamp-book">{cities.map(({ slug }) => <li key={slug}><SmallStamp slug={slug} date={got[slug]} named /></li>)}</ul>
     </>
   );
 }
@@ -71,19 +83,22 @@ export function StampBook() {
 /** Kartu stempel di halaman satu kota, beserta kota lain yang belum dicap. */
 export function StampCard({ slug }: { slug: DestinationSlug }) {
   const got = useStamps(), count = Object.keys(got).length;
-  const { name, color } = getDestination(slug)!, date = got[slug];
-  const press = () => save({ ...got, [slug]: new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date()).replaceAll("/", ".") });
+  const { t } = useLocale(), { name, color } = getCity(slug)!, date = got[slug];
+  const press = () => {
+    sound.stamp(0.18);
+    save({ ...got, [slug]: stampDate(Date.now()) });
+  };
 
   return (
     <section aria-labelledby="stempel" className="stamps">
-      <button type="button" onClick={press} disabled={!!date} data-got={date ? "" : undefined} style={{ color }} className="stamp" aria-label={date ? `Stempel ${name}, diambil ${date}` : `Ambil stempel ${name}`}>
+      <button type="button" onClick={press} disabled={!!date} data-got={date ? "" : undefined} style={{ color }} className="stamp" aria-label={date ? t(`Stempel ${name}, diambil ${date}`, `${name} stamp, collected ${date}`) : t(`Ambil stempel ${name}`, `Collect the ${name} stamp`)}>
         <Stamp slug={slug} date={date} />
       </button>
       <div>
-        <h2 id="stempel" className="text-xl">Stempel stasiun</h2>
-        <p role="status" className="mt-1 text-slate">{!date ? "Tekan capnya untuk memulai koleksi." : count === destinations.length ? "Lengkap! Keenam kota sudah Anda singgahi." : `${count} dari ${destinations.length} terkumpul. Singgah di kota lain untuk melengkapinya.`}</p>
+        <h2 id="stempel" className="text-xl">{t("Stempel stasiun", "Station stamps")}</h2>
+        <p role="status" className="mt-1 text-slate">{!date ? t("Tekan capnya untuk memulai koleksi.", "Press the stamp to start your collection.") : count === cities.length ? t("Lengkap! Keenam kota sudah Anda singgahi.", "Complete! You have visited all six cities.") : t(`${count} dari ${cities.length} terkumpul. Singgah di kota lain untuk melengkapinya.`, `${count} of ${cities.length} collected. Visit the other cities to complete the set.`)}</p>
         <ul className="mt-3 flex flex-wrap gap-2">
-          {destinations.filter((d) => d.slug !== slug).map((d) => <li key={d.slug} className="w-12"><SmallStamp slug={d.slug} date={got[d.slug]} /></li>)}
+          {cities.filter((d) => d.slug !== slug).map((d) => <li key={d.slug} className="w-12"><SmallStamp slug={d.slug} date={got[d.slug]} /></li>)}
         </ul>
       </div>
     </section>

@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
-import { expect, test, type Page } from "@playwright/test";
-
-const dateIn = (days: number) => new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
-const unique = () => `tes-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+import { readFile } from "node:fs/promises";
+import { expect, type Page } from "@playwright/test";
+import { langs, localPath } from "../src/i18n/routes";
+import { choose, dateIn, test, unique } from "./helpers";
 
 async function register(page: Page, name = "Sari Wijaya", next = "/akun") {
   const email = unique();
@@ -15,17 +15,14 @@ async function register(page: Page, name = "Sari Wijaya", next = "/akun") {
   return email;
 }
 
+/** Selama halaman lama berganti ke halaman baru, ketukan belum sampai ke isinya. */
+const settled = (page: Page) => page.waitForFunction(() => !document.getAnimations().some((a) => (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith("::view-transition")));
+
 async function pickDate(page: Page, iso: string) {
   const day = page.locator(`[data-day="${iso}"]`);
   await expect(page.getByRole("button", { name: "Bulan berikutnya" })).toBeVisible();
   for (let i = 0; i < 12 && !(await day.count()); i++) await page.getByRole("button", { name: "Bulan berikutnya" }).click();
   await day.click();
-}
-
-/** Memilih dari dropdown dengan klik, seperti pengunjung. */
-async function choose(page: Page, label: string, option: string | RegExp) {
-  await page.getByRole("combobox", { name: label, exact: true }).click();
-  await page.getByRole("listbox", { name: label, exact: true }).getByRole("option", { name: option }).click();
 }
 
 async function fillBooking(page: Page, slug: string, date: string, extraGuests = 0) {
@@ -51,9 +48,17 @@ test("pesan, bayar, selesai, lalu tulis ulasan", async ({ page, browser }) => {
   await page.getByRole("button", { name: "Pesan sekarang" }).click();
   await page.waitForURL("**/akun/pesanan/NV*");
   const code = page.url().split("/").pop()!;
+  await expect(page.getByRole("timer")).toHaveText(/^(23\.59|24\.00)\.\d\d$/);
+  await expect(page.getByText(/^Hari 1: /)).toBeVisible();
+  expect((await page.request.get(`/akun/pesanan/${code}/kalender`)).status(), "kalender baru ada sesudah lunas").toBe(404);
   await page.getByText("QRIS").click();
   await page.getByRole("button", { name: /^Bayar/ }).click();
   await expect(page.getByRole("region", { name: "Tiket" })).toContainText(code);
+  const calendar = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Simpan ke kalender" }).click();
+  const event = (await readFile(await (await calendar).path(), "utf8")).replaceAll("\r\n ", "");
+  expect(event).toContain(`DTSTART;VALUE=DATE:${dateIn(40).replaceAll("-", "")}`);
+  expect(event).toContain("SUMMARY:Jepang: Osaka\\, dapur Jepang");
   await page.goto("/akun");
   await expect(page.getByRole("region", { name: "Berangkat" })).toContainText(/(39|40) hari lagi/); // Beda sehari kalau di Jakarta sudah lewat tengah malam.
   await page.getByRole("link", { name: "Buka tiketnya" }).click();
@@ -84,7 +89,8 @@ test("pesan, bayar, selesai, lalu tulis ulasan", async ({ page, browser }) => {
   await expect(admin.getByRole("complementary")).toContainText("15.100.000");
 
   await page.reload();
-  await page.getByText("5", { exact: true }).last().click();
+  await page.locator(".star-pick label").last().click();
+  await expect(page.getByRole("radio", { name: "5 bintang" })).toBeChecked();
   await page.getByLabel("Cerita Anda").fill("Takoyaki di Dotonbori enak sekali.");
   await page.getByRole("button", { name: "Kirim ulasan" }).click();
   await expect(page.getByText("Ulasan Anda")).toBeVisible();
@@ -125,6 +131,9 @@ test("isian salah ditolak dengan pesan yang jelas", async ({ page }) => {
   await page.getByRole("button", { name: "Pesan sekarang" }).click();
   await expect(page.getByText(/Pilih tanggal antara/)).toBeVisible();
   await expect(page.getByLabel("Nomor HP")).toHaveValue("0812 3456 7890");
+  // Penolakannya hilang begitu tanggal lain dipilih.
+  await pickDate(page, dateIn(60));
+  await expect(page.getByText(/Pilih tanggal antara/)).toHaveCount(0);
   await page.mouse.wheel(0, -2000); // Header kembali begitu layar digulir naik.
   await page.getByRole("button", { name: "Keluar" }).click();
   await expect(page.getByRole("link", { name: "Masuk", exact: true })).toBeVisible();
@@ -165,6 +174,41 @@ test("cari, saring, dan simpan paket", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   await page.goto("/akun");
   await expect(page.getByRole("article")).toHaveCount(1);
+});
+
+test("tambahan yang dicentang tetap ikut sesudah pesanan sempat ditolak", async ({ page }) => {
+  await register(page);
+  await fillBooking(page, "tokyo-ibu-kota", dateIn(90));
+  await page.getByLabel("Asuransi perjalanan").check();
+  await page.getByLabel("Ini perjalanan bisnis").check();
+  await page.getByLabel("Nomor HP").fill("abc");
+  await page.getByRole("button", { name: "Pesan sekarang" }).click();
+  await expect(page.getByText("Tulis nomor yang bisa dihubungi", { exact: false })).toBeVisible();
+  await expect(page.getByLabel("Asuransi perjalanan")).toBeChecked();
+  await page.getByLabel("Nomor HP").fill("0812 3456 7890");
+  await page.getByRole("button", { name: "Pesan sekarang" }).click();
+  await page.waitForURL("**/akun/pesanan/NV*");
+  await expect(page.getByRole("main")).toContainText("Asuransi perjalanan");
+  await expect(page.getByRole("main")).toContainText("Bisnis");
+});
+
+test("alamat tujuan sesudah masuk tidak bisa keluar dari web", async ({ request }) => {
+  for (const next of ["//", "/.//example.org", "//example.org", "/\\example.org", "https://example.org"]) {
+    const page = await request.get(`/masuk?next=${encodeURIComponent(next)}`);
+    expect(page.status(), next).toBe(200);
+    expect(await page.text(), next).toContain('name="next" value="/akun"');
+  }
+});
+
+test("rute yang disusun tetap ada sesudah melihat halaman lain", async ({ page }) => {
+  await page.goto("/rencana?rute=tokyo.3,kyoto.2&gaya=hemat");
+  await page.getByRole("button", { name: "Tambah hari di Nara" }).click();
+  await expect(page).toHaveURL(/nara\.1/);
+  await page.getByRole("banner").getByRole("link", { name: "Paket", exact: true }).click();
+  await page.waitForURL("**/paket");
+  await page.goBack();
+  await expect(page.getByRole("status", { name: "Hari di Nara" })).toContainText("1");
+  await expect(page).toHaveURL(/nara\.1/);
 });
 
 test("susun rute lalu minta penawaran", async ({ page }) => {
@@ -241,6 +285,152 @@ test("kartu pos di layar sentuh: topik, paket, lalu kirim", async ({ browser }) 
   await expect(page.getByLabel("Pesan")).toHaveValue("");
 });
 
+test("papan keberangkatan diam saat kursor berhenti di batas dua baris", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/destinasi/kyoto");
+  const rows = page.locator(".board-row"), top = () => rows.nth(1).evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  await rows.nth(0).hover();
+  const before = await top();
+  await rows.nth(1).hover();
+  await expect(rows.nth(1)).toHaveAttribute("data-on");
+  expect(await top()).toBe(before);
+});
+
+test.describe("di HP", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("menu bawah, deretan kota, lalu tombol kembali", async ({ page }) => {
+    await page.goto("/");
+    const tabs = page.getByRole("navigation", { name: "Menu bawah" });
+    await expect(tabs.getByRole("link")).toHaveText(["Beranda", "Destinasi", "Paket", "Rute", "Akun"]);
+    await expect(tabs.getByRole("link", { name: "Beranda" })).toHaveAttribute("aria-current", "page");
+    await tabs.getByRole("link", { name: "Destinasi" }).tap();
+    await page.waitForURL("**/destinasi");
+    await settled(page);
+    // Titik di peta jalur menggeser deretannya sampai kota itu.
+    await page.getByRole("navigation", { name: "Pilih kota" }).getByRole("button", { name: "Osaka" }).tap();
+    const osaka = page.locator(".line-cities").getByRole("link", { name: /^Osaka/ });
+    await expect(osaka).toBeInViewport({ ratio: 0.95 });
+    await osaka.tap();
+    await page.waitForURL("**/destinasi/osaka");
+    await expect(tabs.getByRole("link", { name: "Destinasi" })).toHaveAttribute("aria-current", "page");
+    await page.getByRole("link", { name: "Kembali ke daftar kota" }).tap();
+    await page.waitForURL("**/destinasi");
+    // Tombol kembali milik browser juga mengembalikan keretanya ke menu yang benar.
+    await tabs.getByRole("link", { name: "Paket" }).tap();
+    await page.waitForURL("**/paket");
+    await page.goBack();
+    await page.waitForURL("**/destinasi");
+    await expect(tabs.locator("[data-on]")).toHaveText("Destinasi");
+  });
+
+  test("beranda: naik kereta lalu pindah kota dengan panah di bawah jendela", async ({ page }) => {
+    await page.goto("/");
+    const film = page.getByRole("region", { name: "Perjalanan melewati enam kota" }), stops = film.getByRole("navigation", { name: "Perhentian" });
+    await film.getByRole("button", { name: "Naik keretanya" }).tap();
+    await expect(stops.getByRole("button", { name: "Urayasu" })).toHaveAttribute("aria-current", "true", { timeout: 12_000 });
+    await film.getByRole("button", { name: "Ke Tokyo" }).tap();
+    await expect(stops.getByRole("button", { name: "Tokyo" })).toHaveAttribute("aria-current", "true", { timeout: 12_000 });
+  });
+
+  test("beranda di HP mendatar: tombolnya tidak saling menutupi", async ({ page }) => {
+    const opening = page.getByRole("region", { name: "Perjalanan melewati enam kota" });
+    for (const [width, height] of [[568, 320], [667, 375], [844, 390], [932, 430]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      // Percobaan mengetuk gagal kalau titik tengah tombolnya tertutup.
+      for (const name of ["Cari", "Naik keretanya"]) await opening.getByRole("button", { name }).click({ trial: true });
+    }
+  });
+
+  test("tombol kembali di atas tidak pernah keluar dari web", async ({ page }) => {
+    await page.goto("about:blank");
+    await page.goto("/paket/jalur-kansai");
+    const back = page.getByRole("link", { name: "Kembali ke daftar paket" });
+    await back.tap();
+    await page.waitForURL("**/paket");
+    await page.goBack();
+    await page.waitForURL("**/paket/jalur-kansai");
+    await back.tap();
+    await page.waitForURL("**/paket");
+  });
+
+  test("saringan dari bawah layar, lalu bilah harga", async ({ page }) => {
+    await page.goto("/paket");
+    const sheet = page.getByRole("dialog", { name: "Saring paket" }), count = page.getByRole("status");
+    await page.getByRole("button", { name: /^Saring/ }).tap();
+    await sheet.getByText("Kyoto").tap();
+    await sheet.getByText("Harga terendah").tap();
+    await sheet.getByRole("button", { name: "Lihat 3 paket" }).tap();
+    await expect(page).toHaveURL(/kota=kyoto.*urut=murah/);
+    await expect(sheet).toBeHidden();
+    await expect(count).toHaveText("3 paket");
+    await page.getByRole("link", { name: "Lepas saringan Kyoto" }).tap();
+    await expect(count).toHaveText("8 paket");
+
+    // Lacinya juga menutup kalau ditarik ke bawah.
+    await page.getByRole("button", { name: /^Saring/ }).tap();
+    await expect(sheet.getByRole("button", { name: "Lihat 8 paket" })).toBeInViewport({ ratio: 0.99 });
+    const head = (await sheet.locator(".drawer-head").boundingBox())!;
+    await page.mouse.move(head.x + 120, head.y + 14);
+    await page.mouse.down();
+    await page.mouse.move(head.x + 120, head.y + 280, { steps: 8 });
+    await page.mouse.up();
+    await expect(sheet).toBeHidden();
+
+    await page.getByRole("link", { name: /^Nara, kota rusa/ }).tap();
+    await page.waitForURL("**/paket/nara-kota-rusa");
+    await expect(page.getByRole("link", { name: "Pesan", exact: true })).toBeInViewport({ ratio: 0.99 });
+    await expect(page.getByRole("navigation", { name: "Menu bawah" })).toHaveCount(0);
+  });
+
+  test("dropdown tetap bisa dipakai di iPhone lama yang belum mengenal popover", async ({ page }) => {
+    await page.addInitScript(() => {
+      for (const name of ["showPopover", "hidePopover", "togglePopover"]) Reflect.deleteProperty(HTMLElement.prototype, name);
+    });
+    await page.goto("/kontak");
+    const topic = page.getByRole("combobox", { name: "Topik" }), list = page.getByRole("listbox", { name: "Topik" });
+    await expect(list).toBeHidden();
+    await topic.tap();
+    await expect(list.getByRole("option").last()).toBeInViewport({ ratio: 0.99 });
+    await list.getByRole("option", { name: /^Rombongan besar/ }).tap();
+    await expect(topic).toHaveText("Rombongan besar");
+    await expect(list).toBeHidden();
+  });
+
+  test("dropdown jadi laci, dan kaki halamannya dilipat", async ({ page }) => {
+    await page.goto("/");
+    const city = page.getByRole("combobox", { name: "Ke mana?" }), list = page.getByRole("listbox", { name: "Ke mana?" });
+    await city.tap();
+    await expect(list.getByRole("option").last()).toBeInViewport({ ratio: 0.99 });
+    await page.touchscreen.tap(195, 80); // Bagian gelap di atas laci.
+    await expect(list).toBeHidden();
+    await expect(city).toHaveText("Semua kota");
+    await city.tap();
+    await list.getByRole("option", { name: /^Nara/ }).tap();
+    await expect(city).toHaveText("Nara");
+    await page.getByRole("button", { name: "Cari paket" }).tap();
+    await expect(page).toHaveURL(/kota=nara/);
+
+    const foot = page.getByRole("contentinfo"), hours = foot.getByText("Senin–Kamis").filter({ visible: true });
+    await expect(hours).toHaveCount(0);
+    await foot.getByText("Jam layanan").filter({ visible: true }).tap();
+    await expect(hours).toHaveCount(1);
+  });
+});
+
+for (const [name, width, height, wide] of [["tablet tegak", 820, 1180, false], ["tablet besar tegak", 1024, 1366, false], ["laptop", 1366, 768, true]] as const) {
+  test(`${name}: menu lengkap di atas, dan tombol pesannya selalu terlihat`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/paket/enam-kota");
+    await expect(page.getByRole("navigation", { name: "Utama" }).getByRole("link")).toHaveCount(4);
+    await expect(page.getByRole("navigation", { name: "Menu bawah" })).toHaveCount(0);
+    await page.getByRole("heading", { name: "Rencana 10 hari" }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole("link", { name: wide ? "Pesan paket ini" : "Pesan", exact: true })).toBeInViewport({ ratio: 0.99 });
+    await expect(page.getByRole("link", { name: wide ? "Pesan" : "Pesan paket ini", exact: true })).toHaveCount(0);
+  });
+}
+
 test("daftar kota, siang dan malam, lalu galeri", async ({ page }) => {
   await page.goto("/destinasi");
   await page.getByRole("link", { name: /^Nara/ }).first().click();
@@ -258,6 +448,15 @@ test("daftar kota, siang dan malam, lalu galeri", async ({ page }) => {
   await expect(page.getByRole("dialog")).toContainText(second);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
+  // Sesudah deretannya ditarik dengan tetikus, Enter tetap membuka foto.
+  const box = (await thumbs.first().boundingBox())!, y = box.y + box.height / 2;
+  await page.mouse.move(box.x + 300, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 150, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await thumbs.first().press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
 });
 
 const cities = ["Urayasu", "Tokyo", "Shibuya", "Kyoto", "Nara", "Osaka"];
@@ -308,6 +507,68 @@ test("beranda: harga di layar pertama, enam kota lewat gulir, lalu paket", async
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(2000);
 });
 
+test("beranda bisa dijelajahi dengan tombol kiri kanan dan panah papan ketik", async ({ page }) => {
+  await page.goto("/");
+  const film = page.getByRole("region", { name: "Perjalanan melewati enam kota" });
+  const city = (name: string) => expect(film.getByRole("navigation", { name: "Perhentian" }).getByRole("button", { name })).toHaveAttribute("aria-current", "true", { timeout: 12_000 });
+  await film.getByRole("button", { name: "Naik keretanya" }).click();
+  await city("Urayasu");
+  await film.getByRole("button", { name: "Ke Tokyo" }).click();
+  await city("Tokyo");
+  await film.getByRole("button", { name: "Ke Urayasu" }).click();
+  await city("Urayasu");
+  // Lima tekanan cepat berarti lima kota.
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
+  await city("Osaka");
+  await film.getByRole("button", { name: "Lihat paket" }).click();
+  await expect(page.getByRole("heading", { name: "Papan keberangkatan" })).toBeInViewport();
+
+  // Kereta di peron: tombolnya menyebut gerbong berikutnya, dan yang terakhir menuju penyusun rute.
+  const train = page.locator(".passing");
+  await train.evaluate((el) => scrollTo({ top: scrollY + el.getBoundingClientRect().top + 5, behavior: "instant" }));
+  for (const name of ["Urayasu", "Tokyo", "Shibuya", "Kyoto", "Nara", "Osaka"]) await train.getByRole("button", { name: `Ke ${name}` }).last().click();
+  await expect(train.getByRole("link", { name: "Shinsekai" })).toBeInViewport({ ratio: 0.9 });
+  await train.getByRole("button", { name: "Susun rute" }).click();
+  await expect(page.getByRole("heading", { name: "Susun rute sendiri" })).toBeInViewport();
+});
+
+test("suara baru diunduh sesudah dinyalakan, mengikuti tempatnya, lalu bisa dimatikan", async ({ page }) => {
+  await page.addInitScript(() => {
+    const connect = AudioNode.prototype.connect as (this: AudioNode, to: AudioNode) => AudioNode;
+    AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode) {
+      if (to instanceof AudioDestinationNode) connect.call(this, ((window as Window & { meter?: AnalyserNode }).meter = new AnalyserNode(this.context)));
+      return connect.call(this, to);
+    } as typeof AudioNode.prototype.connect;
+  });
+  /** Gelombang tertinggi yang sedang keluar ke pengeras suara. */
+  const loudness = () => page.evaluate(() => {
+    const { meter } = window as Window & { meter?: AnalyserNode }, wave = new Float32Array(meter?.fftSize ?? 0);
+    meter?.getFloatTimeDomainData(wave);
+    return wave.reduce((most, v) => Math.max(most, Math.abs(v)), 0);
+  });
+  const files = new Set<string>(), header = page.getByRole("banner");
+  page.on("request", (r) => { if (r.url().includes("/suara/")) files.add(new URL(r.url()).pathname.slice(7, -4)); });
+
+  await page.goto("/");
+  await page.waitForTimeout(1500);
+  expect([...files]).toEqual([]);
+  await page.getByRole("region", { name: "Perjalanan melewati enam kota" }).getByRole("button", { name: "Nyalakan suara" }).click();
+  await expect.poll(loudness).toBeGreaterThan(0.01);
+  expect(files).toContain("danau");
+
+  await header.getByRole("link", { name: "Destinasi" }).click();
+  await expect(page).toHaveURL("/destinasi");
+  await expect.poll(() => [...files]).toContain("kyoto");
+  await page.keyboard.press("End");
+  await expect.poll(() => [...files]).toContain("malam");
+  await expect.poll(loudness).toBeGreaterThan(0.01);
+
+  await page.keyboard.press("Home");
+  await header.getByRole("button", { name: "Matikan suara" }).click();
+  await expect(header.getByRole("button", { name: "Nyalakan suara" })).toBeVisible();
+  await expect.poll(loudness).toBeLessThan(0.005);
+});
+
 test("gerak di foto bisa dijeda, dan pilihannya diingat", async ({ page }) => {
   await page.goto("/paket");
   const live = await page.locator(".scene canvas").waitFor({ timeout: 8000 }).then(() => true, () => false);
@@ -315,12 +576,20 @@ test("gerak di foto bisa dijeda, dan pilihannya diingat", async ({ page }) => {
   const photo = page.locator(".scene").first();
   const moving = async (wait: number) => !(await photo.screenshot()).equals(await page.waitForTimeout(wait).then(() => photo.screenshot()));
   expect(await moving(700)).toBe(true);
-  await page.getByRole("button", { name: "Jeda gerak di foto" }).click();
+  const main = page.locator("#isi"), foot = page.getByRole("contentinfo");
+  await main.getByRole("button", { name: "Jeda gerak di foto" }).click();
   await page.mouse.move(5, 700);
   await page.waitForTimeout(3500);
   expect(await moving(700)).toBe(false);
   await page.reload();
-  await expect(page.getByRole("button", { name: "Jalankan gerak di foto" })).toBeVisible();
+  await expect(main.getByRole("button", { name: "Jalankan gerak di foto" })).toBeVisible();
+  // Kereta malam di kaki halaman ikut berhenti, dan bisa dijalankan dari sana.
+  const train = foot.locator(".foot-train"), state = () => train.evaluate((el) => getComputedStyle(el).animationPlayState);
+  await train.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  expect(await state()).toBe("paused");
+  await foot.getByRole("button", { name: "Jalankan gerak di foto" }).click();
+  await expect.poll(state).toBe("running");
 });
 
 for (const [name, still] of [["gerak minim", true], ["tanpa WebGL", false]] as const) {
@@ -372,6 +641,20 @@ test("stempel stasiun terkumpul dari kota ke kota sampai ujung jalur", async ({ 
   await expect(page.getByRole("link", { name: "Tokyo, belum dicap" })).toBeVisible();
 });
 
+test("halaman tetap terbuka saat penyimpanan browser diblokir atau rusak", async ({ browser }) => {
+  for (const rig of [
+    () => localStorage.setItem("stempel", "null"),
+    () => Object.defineProperty(window, "localStorage", { get() { throw new DOMException("ditolak", "SecurityError"); } }),
+  ]) {
+    const page = await browser.newPage();
+    await page.addInitScript(rig);
+    await page.goto("/destinasi/nara");
+    await page.getByRole("button", { name: "Ambil stempel Nara" }).click();
+    await expect(page.getByText("1 dari 6 terkumpul", { exact: false })).toBeVisible();
+    await page.close();
+  }
+});
+
 test("saran bulan dan kalender lewat keyboard", async ({ page }) => {
   await page.goto("/destinasi");
   await page.getByRole("button", { name: "November" }).click();
@@ -389,14 +672,14 @@ test("saran bulan dan kalender lewat keyboard", async ({ page }) => {
   await expect(page.locator("input[name=departOn]")).toHaveValue(picked);
 });
 
-for (const width of [320, 768, 1024, 1920]) {
-  test(`tidak ada geser ke samping di lebar ${width}px`, async ({ page }) => {
+for (const width of [320, 768, 1024, 1920]) for (const lang of langs) {
+  test(`tidak ada geser ke samping di lebar ${width}px, bahasa ${lang}`, async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     page.on("pageerror", (e) => errors.push(e.message));
     await page.setViewportSize({ width, height: 800 });
     await register(page);
-    for (const path of ["/", "/destinasi", "/destinasi/nara", "/destinasi/osaka", "/paket", "/paket/enam-kota", "/pesan/enam-kota", "/rencana", "/kontak", "/akun"]) {
+    for (const path of ["/", "/destinasi", "/destinasi/nara", "/destinasi/osaka", "/paket", "/paket/enam-kota", "/pesan/enam-kota", "/rencana", "/kontak", "/akun"].map((p) => localPath(p, lang))) {
       await page.goto(path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(overflow, path).toBeLessThanOrEqual(0);
@@ -488,4 +771,30 @@ test("formulir daftar: nama tercetak, sandi bisa dilihat, muat satu layar", asyn
   await expect(page.getByLabel("Email")).toBeFocused();
   await expect(page.getByLabel("Nama")).toHaveValue("Sari Wijaya");
   await expect(main.locator(".pass-name b")).toHaveText("Sari Wijaya");
+});
+
+test("tiap halaman punya gambar pratinjau sendiri saat linknya dibagikan", async ({ request }) => {
+  const paths = [...(await (await request.get("/sitemap.xml")).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
+  const images = await Promise.all(paths.map(async (path) => {
+    const html = await (await request.get(path)).text(), image = new URL(/<meta property="og:image" content="([^"]+)"/.exec(html)![1]!).pathname;
+    const answer = await request.head(image);
+    expect(`${answer.status()} ${answer.headers()["content-type"]}`, path).toBe("200 image/jpeg");
+    return image;
+  }));
+  expect(new Set(images).size).toBe(paths.length);
+  for (const lang of langs) {
+    const app = await (await request.get(localPath("/app.webmanifest", lang))).json();
+    expect([app.lang, app.start_url]).toEqual([lang, localPath("/", lang)]);
+    for (const icon of app.icons) expect((await request.head(icon.src)).status(), icon.src).toBe(200);
+  }
+});
+
+test("formulir pesan: keretanya maju mengikuti bagian yang terisi", async ({ page }) => {
+  await register(page, "Sari Wijaya", "/pesan/kyoto-kota-kuil");
+  const stops = page.locator(".book-stops > .stop"), passed = () => stops.evaluateAll((all) => all.filter((s) => s.hasAttribute("data-past")).length);
+  expect(await passed()).toBe(0);
+  await pickDate(page, dateIn(60));
+  await expect.poll(passed).toBe(1);
+  await page.getByLabel("Nomor HP").fill("0812 3456 7890");
+  await expect.poll(passed).toBe(3);
 });

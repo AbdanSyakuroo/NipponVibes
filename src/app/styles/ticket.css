@@ -1,0 +1,33 @@
+/* Tiket: kertasnya, cap, dan mesin pencetaknya. */
+
+.ticket { position: relative; overflow: hidden; border-radius: 0.75rem; background: var(--color-ticket); color: var(--color-ink); mask: radial-gradient(circle 0.42rem at 100% 0.7rem, transparent 97%, black) 0 0 / 100% 1.4rem; }
+/* Paling banyak tiga kolom, dan tidak pernah lebih sempit dari sebuah harga. */
+.ticket-cells { --least: 7.25rem; column-gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--least), (100% - 2.5rem) / 3)), 1fr)); }
+.ticket-cells:not(:has(> :nth-child(5))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ticket-stamp { position: absolute; right: 2.75rem; bottom: 1.4rem; padding: 0.15rem 0.9rem; border: 3px solid var(--color-red); border-radius: 0.5rem; color: var(--color-red); font: 800 1.6rem / 1.3 var(--font-display); rotate: -9deg; animation: stamp 300ms 260ms var(--ease-in-out) both; }
+@keyframes stamp-in { from { opacity: 0; translate: 0 0.4rem; } }
+.stamp-in { animation: stamp-in 320ms var(--ease-out); }
+/* Kertas keluar bertahap: maju, berhenti sebentar, maju lagi. */
+@keyframes ticket-print { 0% { transform: translateY(-101%); } 30%, 38% { transform: translateY(-66%); } 64%, 72% { transform: translateY(-28%); } 100% { transform: translateY(0); } }
+.ticket-machine { position: relative; padding-top: 0.6rem; }
+.ticket-machine::before { content: ""; position: absolute; inset: 0 0 auto; height: 1.2rem; border-radius: 0.6rem; background: linear-gradient(#1b2c49 45%, var(--color-night) 45% 70%, #1b2c49 70%); z-index: 1; }
+.ticket-print { animation: ticket-print 1900ms 250ms var(--ease-in-out) both; }
+
+.ticket-lift { filter: drop-shadow(0 0.75rem 1rem rgb(11 22 38 / 0.14)); }
+
+@media print {
+  .ticket-lift { filter: none; }
+  .ticket-machine { padding: 0; }
+  .ticket-machine::before { display: none; }
+  .ticket-print { animation: none; }
+}
+
+.ticket-lift[data-void] .ticket { filter: grayscale(1); }
+.ticket-lift[data-void] .ticket-stamp { border-color: var(--color-slate); color: var(--color-slate); }
+
+@media (max-width: 22.49rem) {
+  .ticket-way { column-gap: 0.4rem; }
+  .ticket-way p { white-space: nowrap; }
+  .ticket-way .font-display { font-size: 1.25rem; }
+  .ticket-way > svg { width: 1.6rem; }
+}

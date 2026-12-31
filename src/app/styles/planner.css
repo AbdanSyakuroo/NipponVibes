@@ -1,0 +1,42 @@
+/* Penyusun rute. */
+
+.planner { display: grid; background: #a9c8d6; }
+.planner > * { grid-area: 1 / 1; }
+.planner-map { position: relative; height: 15rem; }
+.planner-sides { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding: 12.5rem 0.75rem 0.75rem; pointer-events: none; }
+.planner-sides > * { pointer-events: auto; }
+/* Tablet: pengaturnya di kiri, peta dan ringkasannya di kanan. */
+@media (min-width: 48rem) and (max-width: 63.99rem), (min-width: 64rem) and (max-width: 79.99rem) and (orientation: portrait) {
+  .planner { grid-template-columns: 21rem minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: 1rem; padding: 1.25rem var(--side) 2rem; background: var(--color-mist); }
+  .planner > *, .planner-sides > * { grid-area: auto; }
+  .planner-sides { display: contents; }
+  .planner-map { grid-area: 1 / 2; height: 24rem; overflow: hidden; border-radius: 1rem; box-shadow: 0 0 0 1px var(--color-rule); }
+  .planner-sides > :first-child { grid-area: 1 / 1 / 3; }
+  .planner-sides > :last-child { grid-area: 2 / 2; }
+}
+/* Di layar yang cukup tinggi, pengaturnya ikut turun selama rincian biayanya dibaca. */
+@media (min-width: 48rem) and (max-width: 63.99rem) and (min-height: 60rem), (min-width: 64rem) and (max-width: 79.99rem) and (orientation: portrait) and (min-height: 60rem) { .planner-sides > :first-child { position: sticky; top: calc(var(--bar) + 1rem); } }
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) {
+  .planner-map { position: sticky; top: 0; height: 100svh; }
+  .planner { margin-top: calc(-1 * var(--bar)); }
+  .planner-sides { grid-template-columns: 22rem; justify-content: space-between; align-items: start; gap: 1rem; padding: calc(var(--bar) + 1.25rem) 1.25rem 1.25rem; }
+}
+/* HP: jumlah hari dan perkiraan biayanya selalu terlihat di atas menu bawah selama kotanya diatur. */
+.plan-sum { position: relative; z-index: 5; display: flex; min-height: 3.5rem; align-items: center; gap: 0.6rem; margin: 1.1rem -0.5rem -0.5rem; padding: 0.4rem 0.75rem 0.4rem 1.1rem; border-radius: 1rem; background: var(--color-ink); color: white; line-height: 1.25; box-shadow: 0 0.75rem 1.5rem -0.75rem rgb(11 22 38 / 0.6); transition: scale 120ms; }
+.plan-sum[data-afloat] { position: sticky; bottom: calc(var(--tabs) + 0.6rem); animation: plan-sum-in 420ms var(--ease-out); }
+@keyframes plan-sum-in { from { translate: 0 calc(100% + 5rem); } }
+.plan-sum:active { scale: 0.985; }
+.plan-sum:focus-visible { outline-color: var(--color-red); }
+@media (min-width: 48rem) { .plan-sum { display: none; } }
+
+@media (min-width: 80rem) { .planner-sides { grid-template-columns: 20rem 20rem; } }
+@media (min-width: 90rem) { .planner-sides { grid-template-columns: 25rem 25rem; } }
+
+@media (max-width: 22.49rem) {
+  .plan-sum { gap: 0.4rem; padding-inline: 0.9rem 0.6rem; }
+  .plan-sum .price { font-size: 1.125rem; }
+}
+/* Layar luar HP lipat, selebar 280 px. */
+@media (max-width: 19rem) {
+  .plan-sum > span > span { display: none; }
+}

@@ -1,4 +1,4 @@
-/* ---------- Foto yang bisa dimasuki ---------- */
+/* Foto yang bisa dimasuki: gambar diam, kanvas WebGL yang menutupinya, nama tempat, dan peneduhnya. */
 
 .scene { position: relative; isolation: isolate; overflow: clip; background: var(--color-night); color: white; }
 .scene-photo { position: absolute; inset: 0; overflow: clip; container-type: size; opacity: 0; transition: opacity 900ms var(--ease-out); }
@@ -30,7 +30,6 @@
 }
 /* Di balik header, puncak hurufnya tidak pernah menyentuh menu. */
 [data-hero] .scene-name { --floor: calc(var(--bar) + 0.5rem + 0.77em); }
-.film-window .scene-name { --floor: 0px; }
 [data-live] .scene-name { opacity: 0; animation: none; }
 /* Di layar sentuh nama langsung tampil, karena mesin 3D baru menyala setelah halaman selesai dimuat. */
 @media (pointer: coarse), (prefers-reduced-motion: reduce) { .scene-name { animation: none; } }
@@ -39,7 +38,7 @@
 .shade-top { position: absolute; inset: 0 0 auto; height: 9rem; pointer-events: none; background: linear-gradient(rgb(11 22 38 / 0.72), rgb(11 22 38 / 0.56) 42%, transparent); }
 .shade-bottom { position: absolute; inset: auto 0 0; height: min(62%, 27rem); pointer-events: none; background: linear-gradient(transparent, rgb(11 22 38 / 0.2) 18%, rgb(11 22 38 / 0.56) 46%, rgb(11 22 38 / 0.8) 80%, rgb(11 22 38 / 0.86)); }
 /* Di layar lebar cukup sudut tempat teks dan tombolnya, supaya bagian tengah foto tetap cerah. */
-@media (min-width: 64rem) {
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) {
   .shade-bottom {
     inset: 0; height: auto;
     background: radial-gradient(62% 88% at 0 100%, rgb(11 22 38 / 0.92) 35%, rgb(11 22 38 / 0.78) 51%, rgb(11 22 38 / 0.46) 67%, rgb(11 22 38 / 0.14) 84%, transparent),
@@ -50,126 +49,7 @@
 /* Judul di atas foto membawa bayangan lembut selebar hurufnya, jadi tetap terbaca di atas gedung atau langit yang terang. */
 .scene .title-page:not(.plate *, [data-lines]) { text-shadow: 0 0 0.45em rgb(11 22 38 / 0.6); }
 
-/* Pilihan siang atau malam. */
-.switch { display: flex; gap: 0.25rem; padding: 0.3rem; border-radius: 1rem; background: rgb(11 22 38 / 0.72); }
-.switch label { display: flex; min-height: 2.75rem; align-items: center; gap: 0.6rem; padding-inline: 1.1rem; border-radius: 0.75rem; font-weight: 700; cursor: pointer; transition: background-color 220ms, color 220ms; }
-.switch label:hover { background: rgb(255 255 255 / 0.14); }
-.switch label:has(:checked) { background: white; color: var(--color-ink); }
-.switch label:has(:focus-visible) { outline: 3px solid var(--color-lamp); outline-offset: 2px; }
-
-/* Nama Jepang yang ditulis tegak di pembuka halaman kota. */
-.hero-kanji { writing-mode: vertical-rl; font: 600 clamp(3rem, 6.5vw, 6.5rem) / 1 var(--font-display); letter-spacing: 0.04em; }
-
 .pause { display: none; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 50%; background: rgb(11 22 38 / 0.6); color: white; transition: background-color 200ms, scale 120ms; }
 .pause:hover { background: rgb(11 22 38 / 0.9); }
 .pause:active { scale: 0.94; }
 [data-live] .pause { display: grid; }
-
-/* ---------- Perjalanan kereta di beranda ---------- */
-
-.film { position: relative; height: calc(100svh + var(--count) * 70svh); min-height: calc(36rem + var(--count) * 25rem); }
-.film-stage { position: sticky; top: 0; height: 100svh; min-height: 36rem; }
-.film .scene-gl { z-index: 1; }
-/* Berhenti sebelum menyentuh huruf "Jepang". */
-.film .shade-top { z-index: 2; height: 6rem; opacity: 0.62; transition: opacity 500ms; }
-.film[data-riding] .shade-top { opacity: 0; transition-delay: 2400ms; }
-
-/* Layar pertama: papan pencarian di tepi danau. */
-.film-open { position: absolute; inset: auto 0 1.25rem; z-index: 3; pointer-events: none; transition: opacity 300ms, translate 500ms var(--ease-out), visibility 0s 500ms; opacity: 0; visibility: hidden; translate: 0 1.5rem; }
-.film-open[data-on] { opacity: 1; visibility: visible; translate: 0; transition: opacity 500ms 500ms, translate 900ms 500ms var(--ease-out), visibility 0s 500ms; }
-/* Saat pulang ke danau, papannya menunggu sampai kamera keluar dari kereta. */
-.film[data-live] .film-open[data-on] { transition-delay: 1900ms; }
-.film-open .plate { pointer-events: auto; }
-@media (min-width: 64rem) { .film-open { bottom: 2.5rem; } .film-open .plate { max-width: 28.5rem; } }
-
-/* Kabin: jendela, papan LED, cerita kota, dan peta jalur. Dindingnya digambar WebGL; tanpa WebGL, warna dan bingkainya dari sini. */
-.film-cabin {
-  position: absolute; inset: calc(var(--bar) + 0.25rem) 0 1rem; display: grid; gap: 0.75rem; padding-inline: 0.75rem;
-  grid-template: "sign" auto "window" minmax(0, 1fr) "text" 10.5rem "line" 3.75rem / minmax(0, 1fr);
-}
-.film:not([data-live]) .film-cabin::before { content: ""; position: absolute; z-index: 0; inset: -8rem 0 -2rem; background: linear-gradient(#1a2434, var(--color-night) 30%); opacity: 0; transition: opacity 600ms; }
-.film[data-riding]:not([data-live]) .film-cabin::before { opacity: 1; }
-.film-window { grid-area: window; position: relative; z-index: 0; overflow: clip; border-radius: 2rem; opacity: 0; transition: opacity 600ms; }
-.film[data-riding] .film-window { opacity: 1; }
-.film:not([data-live]) .film-window { box-shadow: 0 0 0 0.6rem #0a1220, 0 0 0 0.75rem #a98a5e; }
-.film-cabin > :not(.film-window) { z-index: 3; opacity: 0; visibility: hidden; transition: opacity 240ms, visibility 0s 240ms; }
-/* Sudah dilukis sejak di danau dengan kebeningan yang tak terlihat, supaya layar tidak tersendat saat pengunjung mulai naik. */
-.film[data-live]:not([data-riding]) .film-cabin > :not(.film-window) { opacity: 0.004; visibility: visible; }
-.film[data-riding] .film-cabin > :not(.film-window) { opacity: 1; visibility: visible; transition: opacity 700ms, visibility 0s; }
-/* Naik dari tepi danau butuh tiga detik; isi kabin baru tampak setelah kameranya masuk. */
-.film[data-live][data-riding] .film-cabin > :not(.film-window) { animation: cabin-in 700ms 2700ms both; }
-@keyframes cabin-in { from { opacity: 0; } }
-
-.film-cabin .sign { grid-area: sign; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0.9rem 0.65rem; }
-.sign-row { min-width: 0; line-height: 1.15; }
-.sign-state { display: grid; font-size: var(--text-sm); font-weight: 700; color: #8fe0b0; }
-.sign-state > span { grid-area: 1 / 1; transition: opacity 200ms, translate 420ms var(--ease-out); }
-.film-stage[data-moving] .sign-state > :first-child, .film-stage:not([data-moving]) .sign-state > :last-child { opacity: 0; translate: 0 0.5rem; }
-@keyframes led-in { from { translate: 60% 0; opacity: 0; } }
-.sign-name { display: block; margin-top: 0.15rem; font-size: 1.5rem; white-space: nowrap; text-shadow: 0 0 0.6em rgb(255 181 77 / 0.5); animation: led-in 700ms var(--ease-out); }
-.sign-speed { display: flex; flex: none; align-items: baseline; gap: 0.3rem; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 0 0.6em rgb(255 181 77 / 0.4); }
-.sign-speed > span { font-size: 1.5rem; }
-.sign-speed > small { font-size: var(--text-sm); }
-
-.film-text { grid-area: text; display: grid; align-items: start; }
-@media (max-width: 63.99rem) { .film-text { margin-top: 1rem; } }
-.film-text > article { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 200ms, visibility 0s 200ms; }
-.film-text > article[data-on] { opacity: 1; visibility: visible; transition: opacity 600ms 300ms, visibility 0s 300ms; }
-.film[data-live] .film-text > article[data-on] { transition-delay: 1250ms; }
-
-/* Peta jalur: mendatar di HP, tegak seperti di dekat pintu kereta di layar lebar. */
-.line-map { grid-area: line; position: relative; }
-.line-map ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); height: 100%; }
-.line-map li { position: relative; }
-.line-map li:not(:last-child)::before { content: ""; position: absolute; top: 0.9rem; left: 50%; width: 100%; height: 3px; background: rgb(255 255 255 / 0.28); }
-.line-stop { position: relative; width: 100%; height: 100%; color: rgb(255 255 255 / 0.78); transition: color 200ms; }
-.line-stop::before { content: ""; position: absolute; top: 0.9rem; left: 50%; width: 0.8rem; aspect-ratio: 1; translate: -50% calc(-50% + 1.5px); border-radius: 50%; border: 2px solid white; background: var(--color-night); transition: scale 300ms var(--ease-out); }
-.line-stop b { position: absolute; left: 50%; top: 1.65rem; translate: -50%; font-size: var(--text-sm); }
-.line-stop:hover, .line-stop[aria-current] { color: white; }
-.line-stop:hover::before { scale: 1.35; }
-.line-ride { display: none; }
-/* Keretanya: butir merah yang berjalan di jalur. */
-.line-map::after { content: ""; position: absolute; z-index: 1; top: 0.9rem; left: calc((var(--at) + 0.5) / 6 * 100%); width: 1.15rem; aspect-ratio: 1; translate: -50% calc(-50% + 1.5px); border-radius: 50%; border: 3px solid white; background: var(--color-red); pointer-events: none; transition: left 2200ms var(--ease-in-out), top 2200ms var(--ease-in-out); }
-@media (max-width: 47.99rem) { .line-stop:not([aria-current]) b { opacity: 0; } }
-
-@media (min-width: 64rem) {
-  .film-cabin { inset-block: calc(var(--bar) + 0.75rem) 2.25rem; padding-inline: clamp(1.75rem, 3vw, 4rem); column-gap: clamp(1.75rem, 3vw, 4rem); row-gap: 1.75rem; grid-template: "window sign" auto "window text" minmax(0, 1fr) "window line" auto / minmax(0, 1fr) clamp(19rem, 23vw, 25rem); }
-  .film-window { border-radius: 3.5rem; }
-  .film-cabin .sign { padding: 0.9rem 1.2rem 1rem; }
-  .sign-name { font-size: 1.85rem; }
-  .sign-speed { flex-direction: column; gap: 0; align-items: flex-end; line-height: 1.1; }
-  .sign-speed > span { font-size: 2rem; }
-  .line-map { --row: 3.35rem; }
-  .line-map ol { grid-template-columns: none; height: auto; }
-  .line-map li:not(:last-child) { height: var(--row); }
-  .line-map li:not(:last-child)::before { top: 0.9rem; left: 0.6rem; width: 3px; height: 100%; translate: -50%; }
-  .line-stop { height: 1.8rem; padding-left: 2rem; text-align: left; }
-  .line-stop::before { left: 0.6rem; translate: -50% -50%; }
-  .line-stop b { position: static; translate: none; font-size: 1rem; }
-  .line-map::after { left: 0.6rem; top: calc(var(--at) * var(--row) + 0.9rem); translate: -50% -50%; }
-  .line-ride { display: block; padding-left: 2rem; margin-top: -0.25rem; font-size: var(--text-sm); line-height: 1.3; color: rgb(255 255 255 / 0.74); }
-}
-@media (min-width: 64rem) and (max-height: 45rem) {
-  .film-cabin { row-gap: 1.1rem; }
-  .line-map { --row: 2.95rem; }
-}
-/* Laptop pendek: peta jalurnya cukup nama kota, supaya cerita kotanya punya tempat. */
-@media (min-width: 64rem) and (max-height: 43rem) {
-  .film-cabin .sign { padding-block: 0.6rem 0.7rem; }
-  .line-map { --row: 2.05rem; }
-  .line-ride { display: none; }
-}
-
-.film-start { position: absolute; z-index: 4; right: 5.25rem; bottom: 2.5rem; display: none; min-height: 3.25rem; align-items: center; gap: 0.6rem; padding: 0 1.4rem; border-radius: 9rem; background: rgb(11 22 38 / 0.72); font-weight: 700; transition: opacity 300ms, background-color 200ms; }
-.film-start:hover { background: var(--color-night); }
-@keyframes nudge { 0%, 100% { translate: 0; } 50% { translate: 0 0.3rem; } }
-.film-start svg { animation: nudge 1.4s 3 var(--ease-in-out); }
-.film[data-live] .film-start { transition: opacity 400ms 1900ms, background-color 200ms; }
-.film[data-riding] .film-start { opacity: 0; transition-delay: 0ms; }
-@media (min-width: 64rem) { .film-start { display: inline-flex; } }
-.film-pause { position: absolute; z-index: 5; right: 1.25rem; bottom: 2.75rem; }
-@media (max-width: 63.99rem) { .film-pause { top: calc(var(--bar) + 0.5rem); bottom: auto; right: 0.75rem; } .film[data-riding] .film-pause { opacity: 0; visibility: hidden; } }
-@media (min-width: 64rem) { .film[data-riding] .film-pause { right: auto; left: clamp(3rem, 4.4vw, 5.5rem); bottom: 3.5rem; } }
-
-/* Isi halaman naik menutupi perjalanan yang sudah selesai. */
-.after-film { position: relative; z-index: 5; margin-top: -2rem; border-radius: 2rem 2rem 0 0; background: white; }

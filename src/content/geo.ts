@@ -1,4 +1,4 @@
-import type { DestinationSlug } from "./destinations";
+import type { DestinationSlug } from "./cities";
 
 /** Batas kedua gambar peta (derajat). Harus sama dengan scripts/build-relief.mjs. */
 export const bounds = { west: 128.6, east: 143.6, south: 32.2, north: 38 };

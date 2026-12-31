@@ -1,18 +1,20 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
-import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { login, register } from "@/actions/auth";
+import { Link, useLocale } from "@/i18n/client";
+import { canonicalPath } from "@/i18n/routes";
 import { FormMessage, Submit } from "./form-parts";
+import "@/app/styles/auth.css";
 
 type Props = { mode: "masuk" | "daftar"; next: string; google: boolean; notice?: ReactNode };
 
 const LONG_ENOUGH = 8;
 
 export function AuthForm({ mode, next, google, notice }: Props) {
-  const isRegister = mode === "daftar";
-  const [state, action, pending] = useActionState(isRegister ? register : login, {});
+  const { lang, t, many } = useLocale(), isRegister = mode === "daftar";
+  const [state, action, pending] = useActionState((isRegister ? register : login).bind(null, lang), {});
   const [name, setName] = useState(""), [length, setLength] = useState(0), [shown, setShown] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const { values, errors } = state;
@@ -31,12 +33,12 @@ export function AuthForm({ mode, next, google, notice }: Props) {
     <form ref={form} action={action} noValidate className="pass" data-punched={pending || undefined}>
       <div className="pass-head">
         <span aria-hidden className="ticket-weave" />
-        <h1 className="pass-title">{isRegister ? "Buat akun" : "Masuk"}</h1>
+        <h1 className="pass-title">{isRegister ? t("Buat akun", "Create account") : t("Masuk", "Sign in")}</h1>
         <p aria-hidden lang="ja" className="pt-1 font-display text-xl leading-snug text-ticket-deep">乗車券</p>
         <span aria-hidden className="pass-punch" />
         {isRegister
-          ? <p aria-hidden className="pass-line pass-name"><span className="text-ticket-deep">Atas nama</span><b>{name}</b></p>
-          : <p className="pass-line">{next.startsWith("/pesan") ? "Masuk dulu, lalu lanjut memesan." : "Buka tiket dan paket yang Anda simpan."}</p>}
+          ? <p aria-hidden className="pass-line pass-name"><span className="text-ticket-deep">{t("Atas nama", "Issued to")}</span><b>{name}</b></p>
+          : <p className="pass-line">{canonicalPath(next).startsWith("/pesan") ? t("Masuk dulu, lalu lanjut memesan.", "Sign in first, then carry on booking.") : t("Buka tiket dan paket yang Anda simpan.", "Open your tickets and saved packages.")}</p>}
       </div>
       <div className="pass-body">
         {state.message ? <FormMessage>{state.message}</FormMessage> : notice}
@@ -44,31 +46,31 @@ export function AuthForm({ mode, next, google, notice }: Props) {
         {google && (
           <>
             {/* Bukan <Link>: alamat ini langsung keluar ke Google, jadi tidak boleh dimuat lebih dulu. */}
-            <a href={`/api/auth/google${query}`} rel="nofollow" className="google"><GoogleMark />Lanjutkan dengan Google</a>
-            <p className="pass-or">atau dengan email</p>
+            <a href={`/api/auth/google${query}`} rel="nofollow" className="google"><GoogleMark />{t("Lanjutkan dengan Google", "Continue with Google")}</a>
+            <p className="pass-or">{t("atau dengan email", "or with email")}</p>
           </>
         )}
-        {isRegister && <Slot label="Nama" name="name" autoComplete="name" defaultValue={values?.name} error={errors?.name} onInput={(e) => setName(e.currentTarget.value)} />}
+        {isRegister && <Slot label={t("Nama", "Name")} name="name" autoComplete="name" defaultValue={values?.name} error={errors?.name} onInput={(e) => setName(e.currentTarget.value)} />}
         <Slot label="Email" name="email" type="email" autoComplete="email" defaultValue={values?.email} error={errors?.email} />
         <Slot
-          label="Kata sandi" name="password" type={shown ? "text" : "password"} autoComplete={isRegister ? "new-password" : "current-password"}
+          label={t("Kata sandi", "Password")} name="password" type={shown ? "text" : "password"} autoComplete={isRegister ? "new-password" : "current-password"}
           autoCapitalize="none" spellCheck={false} error={errors?.password} hint={showHint ? "password-hint" : undefined}
           onInput={(e) => setLength(e.currentTarget.value.length)}
         >
-          <button type="button" onClick={() => setShown(!shown)} aria-label={shown ? "Sembunyikan sandi" : "Tampilkan sandi"}>
+          <button type="button" onClick={() => setShown(!shown)} aria-label={shown ? t("Sembunyikan sandi", "Hide password") : t("Tampilkan sandi", "Show password")}>
             {shown ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
           </button>
         </Slot>
         {showHint && (
           <div className="-mt-1 flex items-center justify-between gap-4 text-sm text-slate">
-            <p id="password-hint">{length === 0 ? "Minimal 8 karakter" : left > 0 ? `Kurang ${left} karakter lagi` : "Panjangnya sudah cukup"}</p>
+            <p id="password-hint">{length === 0 ? t("Minimal 8 karakter", "At least 8 characters") : left > 0 ? t(`Kurang ${left} karakter lagi`, `${many(left, "", "more character")} to go`) : t("Panjangnya sudah cukup", "Long enough")}</p>
             <span aria-hidden className="holes">{Array.from({ length: LONG_ENOUGH }, (_, i) => <i key={i} data-on={i < length || undefined} />)}</span>
           </div>
         )}
-        <Submit pending="Sebentar…">{isRegister ? "Daftar" : "Masuk"}</Submit>
+        <Submit pending={t("Sebentar…", "One moment…")}>{isRegister ? t("Daftar", "Sign up") : t("Masuk", "Sign in")}</Submit>
         <p className="text-center">
-          {isRegister ? "Sudah punya akun?" : "Belum punya akun?"}{" "}
-          <Link className="link" href={`/${isRegister ? "masuk" : "daftar"}${query}`}>{isRegister ? "Masuk" : "Daftar"}</Link>
+          {isRegister ? t("Sudah punya akun?", "Already have an account?") : t("Belum punya akun?", "No account yet?")}{" "}
+          <Link className="link" href={`/${isRegister ? "masuk" : "daftar"}${query}`}>{isRegister ? t("Masuk", "Sign in") : t("Daftar", "Sign up")}</Link>
         </p>
       </div>
     </form>

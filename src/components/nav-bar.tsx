@@ -1,14 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
+import { Link, usePath } from "@/i18n/client";
 
-export type NavItem = { href: string; label: string; exact?: boolean };
+export type NavItem = { href: string; label: string; exact?: boolean; /** Nama yang lebih pendek untuk tablet. */ short?: string; className?: string };
 
 /** Deretan tautan dengan satu garis merah yang meluncur ke halaman aktif. */
 export function NavBar({ items, label, className = "" }: { items: NavItem[]; label: string; className?: string }) {
-  const path = usePathname();
+  const path = usePath();
   const root = useRef<HTMLElement>(null);
   const [bar, setBar] = useState<{ x: number; width: number } | null>(null);
   const active = items.find((i) => path === i.href || (!i.exact && path.startsWith(`${i.href}/`)))?.href;
@@ -27,8 +26,8 @@ export function NavBar({ items, label, className = "" }: { items: NavItem[]; lab
   return (
     <nav ref={root} aria-label={label} className={`relative flex items-stretch ${className}`}>
       {items.map((item) => (
-        <Link key={item.href} href={item.href} aria-current={item.href === active ? "page" : undefined} className="flex min-h-11 items-center px-4 font-bold whitespace-nowrap transition-opacity hover:opacity-70">
-          {item.label}
+        <Link key={item.href} href={item.href} aria-current={item.href === active ? "page" : undefined} className={`flex min-h-11 items-center px-2 font-bold whitespace-nowrap transition-opacity hover:opacity-70 min-[52rem]:px-3 xl:px-4 ${item.className ?? ""}`}>
+          {item.short ? <><span className="lg:hidden">{item.short}</span><span className="not-lg:hidden">{item.label}</span></> : item.label}
         </Link>
       ))}
       <span

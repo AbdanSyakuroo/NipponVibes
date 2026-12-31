@@ -29,7 +29,8 @@ export function Choreography() {
             onSplit: (split) => gsap.from(split.lines, { yPercent: 108, stagger: 0.09, scrollTrigger: { trigger: el, start: "top 86%", once: true } }),
           });
         }
-        const veiled = all("unveil").filter(below);
+        // Di HP dan tablet guliran jari terlalu cepat untuk foto yang baru terbuka: sempat terlihat kosong.
+        const veiled = matchMedia("(min-width: 64rem) and (orientation: landscape), (min-width: 80rem)").matches ? all("unveil").filter(below) : [];
         if (veiled.length) ScrollTrigger.batch(veiled, {
           start: "top 88%", once: true,
           onEnter: (batch) => gsap.fromTo(batch, { clipPath: "inset(100% 0% 0% 0% round 1.25rem)" }, { clipPath: "inset(0% 0% 0% 0% round 1.25rem)", duration: 1.25, stagger: 0.12, clearProps: "clipPath" }),
@@ -38,7 +39,9 @@ export function Choreography() {
 
         const rows = all("led").filter(below), dark = "inset(0% 100% 0% 0%)";
         if (rows.length) {
-          ScrollTrigger.batch(rows, { start: "top 92%", once: true, onEnter: (batch) => gsap.fromTo(batch, { clipPath: dark }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "steps(20)", stagger: 0.09, clearProps: "clipPath" }) });
+          // Layar sentuh digulir lebih cepat, jadi tulisannya juga menyala lebih cepat.
+          const pace = matchMedia("(pointer: coarse)").matches ? { duration: 0.4, stagger: 0.025 } : { duration: 0.7, stagger: 0.09 };
+          ScrollTrigger.batch(rows, { start: "top 92%", once: true, onEnter: (batch) => gsap.fromTo(batch, { clipPath: dark }, { clipPath: "inset(0% 0% 0% 0%)", ease: "steps(20)", ...pace, clearProps: "clipPath" }) });
           gsap.set(rows, { clipPath: dark });
         }
 

@@ -1,11 +1,13 @@
 import "server-only";
 import { cache } from "react";
-import { destinations, getDestination, type DestinationSlug, type View } from "@/content/destinations";
+import { namesOf, type DestinationSlug } from "@/content/cities";
+import { destinations, type View } from "@/content/destinations";
 import { getTravelPackage, travelPackages, type TravelPackage } from "@/content/packages";
 import { getRide } from "@/content/rail";
 import type { Departure } from "@/components/departure-board";
+import { locales } from "@/i18n/locale";
+import type { Lang } from "@/i18n/routes";
 import { all } from "./db";
-import { rupiah } from "./format";
 
 export type ListedPackage = TravelPackage & {
   price: number;
@@ -17,21 +19,21 @@ export type ListedPackage = TravelPackage & {
 
 type Row = { slug: string; price: number; seats: number; active: number; rating: number | null; reviewCount: number };
 
-export const listAllPackages = cache(async (): Promise<ListedPackage[]> => {
+export const listAllPackages = cache(async (lang: Lang): Promise<ListedPackage[]> => {
   const rows = await all<Row>(
     `SELECT p.slug, p.price, p.seats, p.active, AVG(r.rating) AS rating, COUNT(r.id) AS reviewCount
      FROM packages p LEFT JOIN reviews r ON r.package_slug = p.slug GROUP BY p.slug`,
   );
   const bySlug = new Map(rows.map((r) => [r.slug, r]));
-  return travelPackages.flatMap((p) => {
+  return travelPackages[lang].flatMap((p) => {
     const row = bySlug.get(p.slug);
     return row ? [{ ...p, ...row, active: row.active === 1 }] : [];
   });
 });
 
-export const listPackages = async () => (await listAllPackages()).filter((p) => p.active);
+export const listPackages = async (lang: Lang) => (await listAllPackages(lang)).filter((p) => p.active);
 
-export const findPackage = async (slug: string) => (await listPackages()).find((p) => p.slug === slug);
+export const findPackage = async (slug: string, lang: Lang) => (await listPackages(lang)).find((p) => p.slug === slug);
 
 export type RailCity = {
   slug: DestinationSlug;
@@ -48,30 +50,30 @@ export type RailCity = {
 };
 
 /** Nama kota yang disinggahi, atau jumlahnya kalau terlalu banyak untuk satu baris. */
-export const routeOf = ({ cities }: TravelPackage) => (cities.length > 3 ? `${cities.length} kota` : cities.map((c) => getDestination(c)!.name).join(", "));
+export const routeOf = ({ cities }: TravelPackage, lang: Lang) => (cities.length > 3 ? locales[lang].many(cities.length, "kota", "city", "cities") : namesOf(cities));
 
 /** Satu baris di papan keberangkatan. */
-export const departureOf = (p: ListedPackage): Departure => ({ slug: p.slug, name: p.name, summary: p.summary, via: routeOf(p), days: p.days, price: rupiah(p.price), seats: p.seats, cover: p.cover.id });
+export const departureOf = (p: ListedPackage, lang: Lang): Departure => ({ slug: p.slug, name: p.name, summary: p.summary, via: routeOf(p, lang), days: p.days, price: locales[lang].rupiah(p.price), seats: p.seats, cover: p.cover.id });
 
 /** Harga paket termurah ke satu kota, sudah diformat. */
-export function fareTo(packages: ListedPackage[], slug: DestinationSlug) {
+export function fareTo(packages: ListedPackage[], slug: DestinationSlug, lang: Lang) {
   const prices = packages.filter((p) => p.cities.includes(slug)).map((p) => p.price);
-  return prices.length ? rupiah(Math.min(...prices)) : undefined;
+  return prices.length ? locales[lang].rupiah(Math.min(...prices)) : undefined;
 }
 
 /** Keenam kota menurut urutannya di jalur kereta. day: pakai foto siangnya. */
-export const railCities = (packages: ListedPackage[], day = false): RailCity[] =>
-  destinations.map(({ slug, name, kanji, color, tagline, months, views }, i) => {
-    const next = destinations[i + 1];
+export const railCities = (packages: ListedPackage[], lang: Lang, day = false): RailCity[] =>
+  destinations[lang].map(({ slug, name, kanji, color, tagline, months, views }, i) => {
+    const next = destinations[lang][i + 1];
     return {
       slug, name, kanji, color, tagline, months,
-      photo: (day && views.find((v) => v.label === "Siang")) || views[0],
-      fare: fareTo(packages, slug),
-      ride: next && getRide(slug, next.slug),
+      photo: (day && views.find((v) => v.time === "siang")) || views[0],
+      fare: fareTo(packages, slug, lang),
+      ride: next && getRide(slug, next.slug, lang),
     };
   });
 
-export const packageName = (slug: string) => getTravelPackage(slug)?.name ?? slug;
+export const packageName = (slug: string, lang: Lang) => getTravelPackage(slug, lang)?.name ?? slug;
 
 export type Review = { id: number; package_slug: string; rating: number; body: string; created_at: number; author: string };
 

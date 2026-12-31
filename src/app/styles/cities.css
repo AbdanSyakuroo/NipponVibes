@@ -1,0 +1,65 @@
+/* Halaman Destinasi: enam kota berdampingan, dengan pilihan bulannya. */
+
+.line-city { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; min-height: 15rem; padding: 1.5rem 1.25rem; }
+.line-kanji { order: 1; writing-mode: vertical-rl; font: 600 3.5rem / 1 var(--font-display); }
+.line-cities > li { position: relative; }
+.line-cities > li[data-away] .line-city { opacity: 0.62; }
+@media (max-width: 63.99rem), (max-width: 79.99rem) and (orientation: portrait) {
+  .line-scene > :is(.scene-gl, .scene-photo) { height: 34rem; inset-block-end: auto; }
+  .line-up { position: relative; background: linear-gradient(rgb(11 22 38 / 0.45), rgb(11 22 38 / 0.8) 18rem, var(--color-night) 33rem); }
+  .line-cities > li { overflow: hidden; border-radius: 1.5rem; transition: opacity 260ms, scale 160ms var(--ease-out); }
+  .line-cities > li:has(a:active) { scale: 0.985; }
+}
+/* HP: satu kota satu kartu besar yang digeser, pas satu layar bersama judul, bulan, dan peta jalurnya. */
+@media (max-width: 47.99rem) {
+  /* Halaman ini sudah berakhir dengan peta jalurnya sendiri. */
+  body:has(.line-dots) .foot > nav { display: none; }
+  .line-cities { position: relative; display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-inline: var(--side); scroll-padding-inline: var(--side); }
+  .line-cities > li { flex: none; width: min(80vw, 24rem); scroll-snap-align: start; }
+  .line-cities > li[data-on] { scroll-initial-target: nearest; }
+  .line-city { height: clamp(19.5rem, 100svh - var(--bar) - var(--tabs) - 22.6rem, 32rem); min-height: 0; padding: 1.25rem; }
+  .line-city .title-item { font-size: 1.75rem; }
+  .line-kanji { align-self: flex-start; font-size: 3.25rem; }
+  .line-up { padding-bottom: 0.5rem; }
+  .line-dots { height: 3.6rem; margin: 0.4rem 0.75rem 0; }
+  .line-dots::after { transition-duration: 420ms; }
+}
+/* Tablet: tiga kota sebaris, dua baris, pas satu layar. */
+@media (min-width: 48rem) and (max-width: 63.99rem), (min-width: 64rem) and (max-width: 79.99rem) and (orientation: portrait) {
+  .line-cities { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; padding: 0 var(--side) 1.5rem; }
+  .line-city { height: clamp(17rem, (100svh - var(--bar) - 17rem) / 2, 27rem); min-height: 0; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0.75rem; padding: 1.1rem; }
+  .line-kanji { order: 0; flex: none; margin-bottom: auto; }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) and (max-height: 30rem) { .line-city { height: 14rem; padding: 0.9rem 1rem; } .line-kanji { font-size: 2rem; } }
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) {
+  .line-scene { height: 100svh; min-height: 38.5rem; }
+  .line-up { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .line-cities { position: relative; flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .line-cities > li { display: grid; background: linear-gradient(transparent 12%, rgb(11 22 38 / 0.5) 52%, rgb(11 22 38 / 0.86)); }
+  .line-cities > li + li { box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.16); }
+  .line-cities > li::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: var(--city); transform: scaleX(0); transform-origin: 0 50%; transition: transform 700ms var(--ease-out); }
+  .line-cities > li[data-on]::after { transform: scaleX(1); }
+  .line-city { flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 1.75rem clamp(1rem, 1.8vw, 2rem) 2.25rem; outline-offset: -6px; }
+  .line-kanji { order: 0; font-size: clamp(3.5rem, min(6.4vw, 35svh - 9.9rem), 7rem); transform: scale(0.6); transform-origin: 0 100%; opacity: 0.86; transition: transform 900ms var(--ease-out), opacity 400ms; }
+  .line-cities > li[data-on] .line-kanji { transform: none; opacity: 1; }
+}
+
+/* ---------- Pilihan bulan ---------- */
+
+.months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.25rem; padding: 0.3rem; border-radius: 1rem; background: var(--color-mist); }
+.months button { min-height: 2.75rem; border-radius: 0.75rem; font-weight: 700; transition: background-color 180ms, color 180ms; }
+.months button:hover { background: var(--color-rule); }
+.months button[aria-pressed="true"] { background: var(--color-ink); color: white; }
+.months-panel { min-width: 0; padding: 1rem 1.1rem 0.7rem; border-radius: 1.25rem; background: rgb(11 22 38 / 0.74); }
+/* Tempat tombol jedanya sudah ada sejak awal, supaya deretan bulannya tidak bergeser saat tombol itu muncul. */
+@media (prefers-reduced-motion: no-preference) { .months-panel .pause { display: grid; visibility: hidden; } [data-live] .months-panel .pause { visibility: visible; } }
+.months-dark { padding: 0; background: none; }
+.months-dark button:hover { background: rgb(255 255 255 / 0.16); }
+.months-dark button[aria-pressed="true"] { background: white; color: var(--color-ink); }
+@media (min-width: 80rem) { .months { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+/* HP: bulannya satu baris yang digeser. */
+@media (max-width: 47.99rem) {
+  .months-panel { padding: 0; background: none; }
+  .months-dark { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); scroll-padding-inline: var(--side); }
+  .months-dark button { flex: none; min-width: 3.4rem; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.32); }
+}

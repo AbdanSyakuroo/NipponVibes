@@ -44,4 +44,6 @@
 
 @media (min-width: 24rem) { .pass-head, .pass-body { padding-inline: 1.5rem; } .pass-punch { right: 6.4rem; } }
 @media (min-width: 40rem) { .pass-head { padding-inline: 2rem; } .pass-body { padding-inline: 2rem; } .pass-punch { right: 6.9rem; } }
+/* Di HP dan tablet karcisnya di tengah. */
+@media (max-width: 63.99rem), (max-width: 79.99rem) and (orientation: portrait) { .pass { margin-inline: auto; } }
 @media (prefers-reduced-motion: reduce) { .pass-punch { transition: none; } }

@@ -2,8 +2,12 @@ import type { ReactNode } from "react";
 
 /** Huruf kecil tanpa tanda baca, jadi "todaiji" tetap menemukan "Todai-ji". */
 export const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’.-]/g, "");
-export const wordsOf = (query: string) => plain(query).split(/\s+/).filter(Boolean);
+export const wordsOf = (query: string) => plain(query).split(/[\s,;:!?()"“”&/+]+/).filter(Boolean);
 export const hasAll = (text: string, words: string[]) => { const t = plain(text); return words.every((w) => t.includes(w)); };
+
+/** Paket ini lewat kota dan selama itu? Dipakai halaman paket dan hitungan di laci saringannya. */
+export const fits = (p: { cities: readonly string[]; days: number }, kota: string, lama: string) =>
+  (!kota || p.cities.includes(kota)) && (lama !== "pendek" || p.days <= 5) && (lama !== "panjang" || p.days > 5);
 
 /** Bagian yang cocok dengan kata pencarian diberi tanda. */
 export function Marked({ text, words }: { text: string; words: string[] }): ReactNode {

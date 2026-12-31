@@ -2,18 +2,23 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { locales, type Locale } from "@/i18n/locale";
+import { asLang, type Lang } from "@/i18n/routes";
 import { requireAdmin } from "@/lib/auth";
 import { run } from "@/lib/db";
 import { invalid, type FormState } from "@/lib/form";
 
-const packageSchema = z.object({
-  price: z.coerce.number("Harga harus angka.").int("Harga harus bulat.").min(100_000, "Harga minimal Rp 100.000.").max(1_000_000_000, "Harga terlalu besar."),
-  seats: z.coerce.number("Kursi harus angka.").int("Kursi harus bulat.").min(1, "Minimal 1 kursi.").max(500, "Maksimal 500 kursi."),
+const packageSchema = ({ t, rupiah }: Locale) => z.object({
+  price: z.coerce.number(t("Harga harus angka.", "The price must be a number.")).int(t("Harga harus bulat.", "The price must be a whole number."))
+    .min(100_000, t(`Harga minimal ${rupiah(100_000)}.`, `The price must be at least ${rupiah(100_000)}.`)).max(1_000_000_000, t("Harga terlalu besar.", "The price is too high.")),
+  seats: z.coerce.number(t("Kursi harus angka.", "Seats must be a number.")).int(t("Kursi harus bulat.", "Seats must be a whole number."))
+    .min(1, t("Minimal 1 kursi.", "At least 1 seat.")).max(500, t("Maksimal 500 kursi.", "500 seats at most.")),
 });
 
-export async function updatePackage(slug: string, _: FormState, form: FormData): Promise<FormState> {
-  await requireAdmin();
-  const parsed = packageSchema.safeParse(Object.fromEntries(form));
+export async function updatePackage(lang: Lang, slug: string, _: FormState, form: FormData): Promise<FormState> {
+  const say = locales[asLang(lang)];
+  await requireAdmin(say.lang);
+  const parsed = packageSchema(say).safeParse(Object.fromEntries(form));
   if (!parsed.success) return invalid(parsed.error, form);
   await run("UPDATE packages SET price = ?, seats = ?, active = ? WHERE slug = ?", [
     parsed.data.price,
@@ -22,23 +27,23 @@ export async function updatePackage(slug: string, _: FormState, form: FormData):
     slug,
   ]);
   revalidatePath("/", "layout");
-  return { ok: true, message: "Tersimpan" };
+  return { ok: true, message: say.t("Tersimpan", "Saved") };
 }
 
-export async function finishBooking(id: number) {
-  await requireAdmin();
+export async function finishBooking(lang: Lang, id: number) {
+  await requireAdmin(asLang(lang));
   await run("UPDATE bookings SET status = 'selesai' WHERE id = ? AND status = 'dibayar'", [id]);
-  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout");
 }
 
-export async function cancelBookingAsAdmin(id: number) {
-  await requireAdmin();
+export async function cancelBookingAsAdmin(lang: Lang, id: number) {
+  await requireAdmin(asLang(lang));
   await run("UPDATE bookings SET status = 'dibatalkan' WHERE id = ? AND status IN ('menunggu','dibayar')", [id]);
-  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout");
 }
 
-export async function toggleMessageRead(id: number) {
-  await requireAdmin();
+export async function toggleMessageRead(lang: Lang, id: number) {
+  await requireAdmin(asLang(lang));
   await run("UPDATE messages SET read_at = CASE WHEN read_at IS NULL THEN ? ELSE NULL END WHERE id = ?", [Date.now(), id]);
-  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout");
 }

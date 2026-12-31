@@ -1,0 +1,51 @@
+/* Kaki halaman: kereta terakhir di danau, peta jalur, dan baris yang dilipat di HP. */
+
+/* --shore: garis air, sekaligus rel dan peta jalurnya. Letak garis air dan rel di dalam gambarnya ditulis oleh scripts/build-night.py. */
+.foot { position: relative; isolation: isolate; overflow: clip; --shore: clamp(16rem, 32vw, 38rem); --train: clamp(1.4rem, 2.9vw, 3.1rem); padding-top: calc(var(--shore) - 0.55rem - 1px); }
+.foot-lake { position: absolute; z-index: -3; top: var(--shore); left: 50%; width: max(100%, 60rem); aspect-ratio: 2560 / 1120; translate: -50% -71.16%; }
+.foot::before { content: ""; position: absolute; z-index: -2; inset: 0 0 auto; height: calc(var(--shore) * 0.42); background: linear-gradient(var(--color-night) 6%, rgb(11 22 38 / 0.7) 40%, transparent); }
+.foot-rail { position: absolute; top: calc(var(--shore) - 1px); left: 0; right: 0; height: 3px; background: linear-gradient(90deg, rgb(160 184 214 / 0.35), rgb(196 214 236 / 0.6) 50%, rgb(160 184 214 / 0.35)); }
+.foot-train { position: absolute; z-index: -1; top: var(--shore); left: 0; height: calc(var(--train) / 0.3869); aspect-ratio: 3096 / 170; translate: calc(68vw - 100%) -51.37%; animation: foot-train 27s -2.2s linear infinite paused; }
+[data-moving] > .foot-train { animation-play-state: running; }
+@keyframes foot-train { from { translate: -100% -51.37%; } 86%, to { translate: 100vw -51.37%; } }
+@media (prefers-reduced-motion: reduce) { .foot-train { animation: none; } .foot-pause { display: none !important; } }
+.foot-bye { position: absolute; top: calc(var(--shore) * 0.2); inset-inline: var(--side); text-align: center; font: 600 clamp(1.625rem, 3.4vw, 3.5rem) / 1.2 var(--font-display); letter-spacing: -0.01em; text-shadow: 0 0 1.4em rgb(11 22 38 / 0.7); }
+.foot-pause { position: absolute; top: calc(var(--shore) - var(--train) - 4.25rem); right: calc(var(--side) - 0.4rem); }
+@media (max-width: 47.99rem) { .foot { --shore: 15.5rem; padding-bottom: var(--tabs); } .foot-bye { top: 1.9rem; } }
+@media (max-width: 63.99rem) and (max-height: 30rem) { .foot { --shore: 13rem; } .foot-bye { top: 1.6rem; } }
+
+/* ---------- Peta jalur ---------- */
+
+.foot-line { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; }
+.foot-line li { position: relative; }
+.foot-stop { position: relative; display: inline-block; min-height: 2.75rem; padding: 1.5rem 1rem 0 0; line-height: 1.3; }
+.foot-stop::before { content: ""; position: absolute; top: 0; left: 0; width: 1.25rem; aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--color-night); background: var(--city); box-shadow: 0 0 0 2px white; scale: 0.8; transition: scale 300ms var(--ease-out); }
+.foot-stop:hover::before, .foot-stop[aria-current]::before { scale: 1.05; }
+.foot-stop[aria-current]::before { background: var(--color-red); }
+.foot-stop::after { content: ""; position: absolute; inset: 0 -0.5rem; }
+.foot-stop > * { display: block; }
+.foot-stop > span { font-size: var(--text-sm); color: rgb(255 255 255 / 0.75); }
+.foot-stop:hover b { text-decoration: underline 2px; text-underline-offset: 5px; }
+.foot-line li:last-child .foot-stop { padding-right: 0; }
+/* Di HP keenamnya tetap satu baris, cukup nama kotanya. */
+@media (max-width: 47.99rem) { .foot-stop { padding: 1.45rem 0.25rem 0 0; } .foot-stop > b { font-size: 0.8125rem; } .foot-stop > span { display: none; } }
+@media (max-width: 22.49rem) { .foot-line { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 0.75rem; } }
+
+/* ---------- Baris yang dilipat ---------- */
+
+.foot-credits li > a { text-decoration: underline; text-underline-offset: 4px; }
+.foot-credits li > a:hover { color: white; }
+.foot-end { display: flex; min-height: 2.75rem; flex-wrap: wrap; align-items: center; column-gap: 1.5rem; }
+
+@media (max-width: 47.99rem) {
+  .folds > details, .foot-credits { width: 100%; border-top: 1px solid rgb(255 255 255 / 0.16); }
+  .foot-credits, .foot-end > a { border-bottom: 1px solid rgb(255 255 255 / 0.16); }
+  .foot-end { flex-direction: column-reverse; align-items: stretch; row-gap: 1rem; }
+  .foot-end > a { min-height: 2.9rem; font-size: 1rem; font-weight: 700; color: white; }
+  :is(.folds, .foot-credits) summary { display: flex; width: 100%; min-height: 2.9rem; align-items: center; justify-content: space-between; font-size: 1rem; font-weight: 700; color: white; text-decoration: none; }
+  :is(.folds, .foot-credits) summary > svg { width: 1.2rem; height: 1.2rem; color: rgb(255 255 255 / 0.7); transition: rotate 260ms var(--ease-out); }
+  :is(.folds > details, .foot-credits)[open] > summary > svg { rotate: 180deg; }
+  :is(.folds > details, .foot-credits)::details-content { height: 0; overflow: clip; transition: height 280ms var(--ease-out), content-visibility 280ms allow-discrete; }
+  :is(.folds > details, .foot-credits)[open]::details-content { height: auto; }
+  @supports (interpolate-size: allow-keywords) { .foot { interpolate-size: allow-keywords; } }
+}

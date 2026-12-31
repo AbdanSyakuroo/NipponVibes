@@ -3,10 +3,10 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { addDays, longDate } from "@/lib/format";
+import { useLocale } from "@/i18n/client";
+import { addDays } from "@/lib/format";
 
-const weekdays = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
-const monthName = (iso: string) => new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+const weekdays = { id: ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"], en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] };
 const firstOf = (iso: string) => `${iso.slice(0, 7)}-01`;
 const addMonths = (iso: string, n: number) => {
   const d = new Date(`${firstOf(iso)}T00:00:00Z`);
@@ -18,6 +18,7 @@ type Props = { name: string; value: string; onChange: (iso: string) => void; min
 
 /** Kalender keberangkatan. Seluruh hari perjalanan ikut tersorot, dari berangkat sampai pulang. */
 export function DatePicker({ name, value, onChange, min, max, days, error }: Props) {
+  const { lang, t, longDate, monthName } = useLocale();
   const [month, setMonth] = useState(firstOf(value || min));
   const [focus, setFocus] = useState(value || min);
   const [way, setWay] = useState<"next" | "back">("next");
@@ -54,14 +55,14 @@ export function DatePicker({ name, value, onChange, min, max, days, error }: Pro
   const tabStop = firstOf(focus) === month && allowed(focus) ? focus : month < min ? min : month;
 
   return (
-    <div role="group" aria-labelledby={`${name}-label`} aria-describedby={`${name}-info`} className={`rounded-xl p-3 ring-2 ring-inset sm:p-5 ${error ? "ring-red" : "ring-rule"}`}>
+    <div role="group" data-wrong={error ? "" : undefined} aria-labelledby={`${name}-label`} aria-describedby={`${name}-info`} className={`rounded-xl p-3 ring-2 ring-inset sm:p-5 ${error ? "ring-red" : "ring-rule"}`}>
       <input type="hidden" name={name} value={value} />
       <div className="flex items-center justify-between">
-        <button type="button" aria-label="Bulan sebelumnya" disabled={month <= firstOf(min)} onClick={() => turn(-1)} className="grid size-11 place-items-center rounded-lg transition-colors hover:bg-mist"><ChevronLeft aria-hidden /></button>
-        <p id={`${name}-label`} aria-live="polite" className="text-lg font-extrabold"><span className="sr-only">Tanggal berangkat, </span>{monthName(month)}</p>
-        <button type="button" aria-label="Bulan berikutnya" disabled={month >= firstOf(max)} onClick={() => turn(1)} className="grid size-11 place-items-center rounded-lg transition-colors hover:bg-mist"><ChevronRight aria-hidden /></button>
+        <button type="button" aria-label={t("Bulan sebelumnya", "Previous month")} disabled={month <= firstOf(min)} onClick={() => turn(-1)} className="grid size-11 place-items-center rounded-lg transition-colors hover:bg-mist"><ChevronLeft aria-hidden /></button>
+        <p id={`${name}-label`} aria-live="polite" className="text-lg font-extrabold"><span className="sr-only">{t("Tanggal berangkat", "Departure date")}, </span>{monthName(month)}</p>
+        <button type="button" aria-label={t("Bulan berikutnya", "Next month")} disabled={month >= firstOf(max)} onClick={() => turn(1)} className="grid size-11 place-items-center rounded-lg transition-colors hover:bg-mist"><ChevronRight aria-hidden /></button>
       </div>
-      <div aria-hidden className="mt-2 grid grid-cols-7 text-center text-sm text-slate">{weekdays.map((d) => <span key={d}>{d}</span>)}</div>
+      <div aria-hidden className="mt-2 grid grid-cols-7 text-center text-sm text-slate">{weekdays[lang].map((d) => <span key={d}>{d}</span>)}</div>
       <div ref={grid} key={month} data-way={way} className="month-turn mt-1 grid min-h-[17.25rem] auto-rows-[2.75rem] grid-cols-7 gap-y-0.5">
         {Array.from({ length }, (_, i) => {
           const iso = `${month.slice(0, 8)}${String(i + 1).padStart(2, "0")}`;
@@ -74,7 +75,7 @@ export function DatePicker({ name, value, onChange, min, max, days, error }: Pro
               data-day={iso}
               disabled={!allowed(iso)}
               tabIndex={iso === tabStop ? 0 : -1}
-              aria-label={`${longDate(iso)}${iso === back && value ? ", tanggal pulang" : ""}`}
+              aria-label={`${longDate(iso)}${iso === back && value ? t(", tanggal pulang", ", return date") : ""}`}
               aria-pressed={iso === value}
               onClick={() => { onChange(iso); setFocus(iso); }}
               onKeyDown={(e) => move(e, iso)}
@@ -89,7 +90,7 @@ export function DatePicker({ name, value, onChange, min, max, days, error }: Pro
         })}
       </div>
       <p id={`${name}-info`} className="mt-3 border-t border-rule pt-3 text-sm">
-        {error ? <b className="text-red">{error}</b> : value ? <>Berangkat <b>{longDate(value)}</b>, pulang <b>{longDate(back)}</b></> : <span className="text-slate">Paling cepat {longDate(min)}</span>}
+        {error ? <b className="text-red">{error}</b> : value ? <>{t("Berangkat", "Departs")} <b>{longDate(value)}</b>, {t("pulang", "returns")} <b>{longDate(back)}</b></> : <span className="text-slate">{t("Paling cepat", "Earliest date")} {longDate(min)}</span>}
       </p>
     </div>
   );

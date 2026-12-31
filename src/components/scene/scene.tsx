@@ -22,8 +22,8 @@ type Props = {
   first?: boolean;
   /** Lebar foto di layar, kalau tidak selebar layar. */
   sizes?: string;
-  /** 60 untuk foto pembuka yang rimbun detail, supaya cepat tampil di HP. */
-  quality?: 60 | 75;
+  /** 55 untuk foto pembuka yang rimbun detail, supaya cepat tampil di HP. */
+  quality?: 55 | 75;
   className?: string;
   children?: ReactNode;
 };

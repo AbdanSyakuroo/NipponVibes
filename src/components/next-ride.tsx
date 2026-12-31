@@ -1,8 +1,9 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { Link } from "@/i18n/client";
 import type { PlaceId } from "@/scene/places";
 import { SharedPhoto } from "./motion/page-transition";
 import { Scene } from "./scene/scene";
+import "@/app/styles/next-ride.css";
 
 type Props = {
   href: string;
@@ -35,9 +36,9 @@ export function NextRide({ href, photo, shared, train, boxed, state, title, text
       </div>
       <div className="next-text">
         <p className="sign next-sign"><span>{state}</span><b>{title}</b></p>
-        <p className="mt-6 font-display text-xl leading-snug text-balance lg:text-2xl">{text}</p>
-        {detail && <p className="mt-2 text-white/75">{detail}</p>}
-        <Link href={href} className="btn btn-light mt-6">{action}</Link>
+        <p className="mt-4 font-display text-xl leading-snug text-balance lg:mt-6 lg:text-2xl">{text}</p>
+        {detail && <p className="mt-1 text-white/75 lg:mt-2">{detail}</p>}
+        <Link href={href} className="btn btn-light mt-4 lg:mt-6">{action}</Link>
         {children}
       </div>
     </section>

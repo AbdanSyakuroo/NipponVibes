@@ -85,11 +85,11 @@ async function connect(): Promise<Client> {
   await client.batch(
     [
       ...schema,
-      ...travelPackages.map((p) => ({
+      ...travelPackages.id.map((p) => ({
         sql: "INSERT OR IGNORE INTO packages (slug, price, seats) VALUES (?, ?, ?)",
         args: [p.slug, p.basePrice, p.baseSeats],
       })),
-      ...travelPackages.filter((p) => oldPrices[p.slug]).map((p) => ({
+      ...travelPackages.id.filter((p) => oldPrices[p.slug]).map((p) => ({
         sql: "UPDATE packages SET price = ? WHERE slug = ? AND price = ? AND NOT EXISTS (SELECT 1 FROM migrations WHERE name = 'harga-2026-12')",
         args: [p.basePrice, p.slug, oldPrices[p.slug]!],
       })),

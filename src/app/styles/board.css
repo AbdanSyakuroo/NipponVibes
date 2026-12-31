@@ -1,0 +1,68 @@
+/* Papan keberangkatan: deretan paket di papan LED. */
+
+.board-set { display: grid; gap: 2.5rem; }
+.board { border-radius: 1.25rem; padding: 0.35rem; }
+.board-head { display: none; }
+.board li:first-child .board-row { box-shadow: none; }
+.board-row { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; column-gap: 0.8rem; align-items: center; min-height: 4.6rem; padding: 0.5rem 0.6rem; border-radius: 0.9rem; box-shadow: 0 -1px 0 rgb(255 255 255 / 0.1); outline-offset: -3px !important; outline-color: var(--color-lamp) !important; transition: background-color 200ms; }
+.board-row:active { background: #16243a; }
+.board-thumb { position: relative; grid-row: span 2; width: 3.5rem; aspect-ratio: 1; overflow: hidden; border-radius: 0.8rem; }
+.board-name { align-self: end; font-size: 1.0625rem; line-height: 1.25; }
+.board-via { grid-column: 2; align-self: start; font-size: var(--text-sm); line-height: 1.4; color: #8fe0b0; }
+.board-days, .board-price { font-size: var(--text-sm); line-height: 1.4; color: rgb(255 255 255 / 0.86); text-align: right; white-space: nowrap; }
+.board-days { grid-area: 1 / 3; align-self: end; }
+.board-price { grid-area: 2 / 3; align-self: start; font-weight: 700; color: white; }
+.board-view { display: none; }
+.board-more { position: relative; display: none; min-height: 3.25rem; align-items: center; justify-content: center; gap: 0.25rem; border-radius: 0.9rem; font-weight: 700; color: #ffc978; box-shadow: 0 -1px 0 rgb(255 255 255 / 0.1); transition: background-color 200ms; }
+.board-more:active { background: #16243a; }
+@media (max-width: 47.99rem) {
+  .board-more { display: flex; }
+  .board[data-long] li:nth-child(n + 6) { display: none; }
+  /* Namanya boleh sepanjang barisnya; hanya lama harinya yang duduk di ujung kanan. */
+  .board-name { grid-area: 1 / 2 / 2 / 4; padding-right: 3.6rem; }
+}
+/* Tablet: papannya sudah cukup lebar untuk semua kolom, dengan foto kecil di depan tiap baris. */
+@media (min-width: 48rem) and (max-width: 63.99rem), (min-width: 64rem) and (max-width: 79.99rem) and (orientation: portrait) {
+  .board { padding: 0.5rem 0.5rem 0.6rem; }
+  .board-labels { display: grid; }
+  .board-labels, .board-row { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 4rem 7.75rem; column-gap: 1rem; }
+  .board-head { display: block; padding: 0.8rem 0.9rem 0.7rem calc(3.25rem + 1.9rem); font-size: var(--text-sm); color: rgb(255 255 255 / 0.76); }
+  .board-labels > :last-child { text-align: right; }
+  .board-row { grid-template-columns: 3.25rem minmax(0, 1.35fr) minmax(0, 1fr) 4rem 7.75rem; min-height: 4rem; padding: 0.4rem 0.9rem; }
+  .board-thumb { grid-row: auto; width: 3.25rem; aspect-ratio: 4 / 3; border-radius: 0.6rem; }
+  .board-name { grid-area: 1 / 2; align-self: center; font-size: 1.125rem; }
+  .board-via { grid-area: 1 / 3; align-self: center; font-size: 1rem; }
+  .board-days { grid-area: 1 / 4; align-self: center; font-size: 1rem; text-align: left; }
+  .board-price { grid-area: 1 / 5; align-self: center; font-size: 1.0625rem; }
+}
+
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) {
+  .board-set { grid-template-columns: minmax(0, 1fr) clamp(18rem, 25vw, 25rem); gap: clamp(2rem, 3.4vw, 4rem); }
+  .board { padding: 0.6rem 0.7rem 0.8rem; }
+  .board-labels, .board-row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 4.5rem 8.6rem; column-gap: 1.5rem; }
+  .board-head { display: block; padding: 0.9rem 1.1rem 0.8rem; font-size: var(--text-sm); color: rgb(255 255 255 / 0.76); }
+  .board-labels { display: grid; }
+  .board-labels > :last-child { text-align: right; }
+  .board-row { min-height: 4rem; padding: 0.4rem 1.1rem; border-radius: 0.7rem; }
+  .board-row[data-on] { background: #16243a; box-shadow: none; }
+  .board-thumb { display: none; }
+  .board-name { grid-area: 1 / 1; align-self: center; font-size: 1.3rem; text-shadow: 0 0 0.7em rgb(255 181 77 / 0.45); }
+  .board-via { grid-area: 1 / 2; align-self: center; font-size: 1rem; }
+  .board-days { grid-area: 1 / 3; align-self: center; text-align: left; font-size: 1rem; line-height: inherit; }
+  .board-price { grid-area: 1 / 4; align-self: center; font-size: 1.125rem; line-height: inherit; }
+  .board-view { display: flex; flex-direction: column; }
+  .board-pane { flex: 1; min-height: 24rem; border-radius: 3rem; }
+  .board-photo { position: absolute; inset: 0; animation: scenery-in 760ms var(--ease-out) both; }
+  .board-photo[data-gone] { animation: scenery-out 760ms var(--ease-out) both; }
+}
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) {
+  /* Hanya beberapa paket: barisnya meninggi mengisi papan. */
+  .board[data-few] { display: flex; flex-direction: column; }
+  .board[data-few] ol { flex: 1; display: grid; grid-auto-rows: 1fr; }
+  .board[data-few] .board-row { height: 100%; min-height: 6rem; }
+  .board[data-few] .board-name { font-size: 1.625rem; }
+  .board[data-few] ~ .board-view .board-pane { min-height: 20rem; }
+}
+/* Pemandangan bergeser seperti dilihat dari kereta yang maju. */
+@keyframes scenery-in { from { translate: 100% 0; } }
+@keyframes scenery-out { to { translate: -60% 0; } }

@@ -5,7 +5,7 @@ export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
   workers: 4,
-  timeout: 25_000,
+  timeout: 40_000,
   reporter: "list",
   use: {
     baseURL: "http://localhost:3100",

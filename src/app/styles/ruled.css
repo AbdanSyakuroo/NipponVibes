@@ -1,0 +1,4 @@
+/* Kertas bergaris untuk menulis kartu pos. Garisnya ikut bergulir bersama tulisannya. */
+.ruled { --row: 2rem; display: block; width: 100%; min-height: calc(var(--row) * 6); resize: none; padding: 0 0.15rem; border: 0; outline: none; font-size: 1.0625rem; line-height: var(--row); background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), #a9b5c6 calc(var(--row) - 1px) var(--row)) local; scrollbar-width: thin; scrollbar-color: var(--color-rule) transparent; }
+.ruled:focus { background-image: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--color-ink) calc(var(--row) - 1px) var(--row)); }
+p.ruled { white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }

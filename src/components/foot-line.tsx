@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import type { CSSProperties } from "react";
+import { Link, usePath } from "@/i18n/client";
 
 /** Peta jalur di kaki halaman. Di halaman kota, keretanya ada di perhentian itu. */
 export function FootLine({ stops }: { stops: { slug: string; name: string; kanji: string; color: string }[] }) {
-  const path = usePathname();
+  const path = usePath();
   return (
     <ol className="foot-line">
       {stops.map((d) => (

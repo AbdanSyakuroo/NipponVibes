@@ -12,7 +12,7 @@ type Props = {
   show?: boolean;
   first?: boolean;
   sizes?: string;
-  quality?: 60 | 75;
+  quality?: 55 | 75;
   /** Foto lain dengan potongan yang sama, untuk tampilan sebelum WebGL menyala. */
   still?: PhotoId;
   /** Peneduh untuk teks di bagian bawah, dan untuk header di atas. Letaknya di belakang nama. */
@@ -21,7 +21,7 @@ type Props = {
 };
 
 /** Foto selebar wadah beserta nama besarnya. Ini yang tampil sebelum, atau tanpa, WebGL. */
-export function ScenePhoto({ id, alt, name, on, show = true, first = false, sizes = "(max-aspect-ratio: 1/1) 75vh, 100vw", quality, still, dim, hero }: Props) {
+export function ScenePhoto({ id, alt, name, on, show = true, first = false, sizes = "(max-aspect-ratio: 1/1) 74vh, 100vw", quality, still, dim, hero }: Props) {
   const place = placeOf(id), spot = place.name, slit = place.slit ?? place.focus, band = place.band?.focus ?? slit;
   const style: Record<string, string | number> = {
     "--zoom": zoomOf(place), "--tz": zoomOf(place, true), "--ratio": photos[id].width / photos[id].height,

@@ -1,0 +1,34 @@
+/* Halaman admin: meja kerja, dan keberangkatan terdekat. */
+
+/* Halaman admin adalah meja kerja: tanpa kaki halaman. */
+body:has(.admin) > footer { display: none; }
+.admin { padding-bottom: var(--tabs); }
+
+/* Yang paling dekat tampil besar dengan papan LED, sisanya berbaris di bawahnya. */
+.departures { display: grid; gap: 0.75rem; }
+.departures > li { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr) auto; align-items: center; gap: 0.75rem 1.1rem; padding: 0.75rem; border-radius: 1.1rem; background: white; }
+.departure-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 0.75rem; background: var(--color-rule); }
+.departure-name { font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+.departure-sign { display: none; }
+.departure-seats { padding-right: 0.5rem; font-size: var(--text-sm); }
+.departure-seats > p { margin-top: 0.45rem; font-weight: 700; }
+/* Denah gerbong dilihat dari atas: dua kursi, lorong, dua kursi. */
+.seats { --seat: 0.7rem; display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, var(--seat)); grid-auto-columns: var(--seat); gap: 0.2rem; width: fit-content; padding: 0.4rem 0.45rem calc(0.4rem + var(--seat) * 0.5); border-radius: 0.65rem; background: var(--color-mist); box-shadow: inset 0 0 0 1.5px #c6d0dd; }
+.seats > i { border-radius: 0.18rem 0.3rem 0.3rem 0.18rem; background: white; box-shadow: inset 0 0 0 1.5px #aab6c6; }
+.seats > :is(:nth-child(4n), :nth-child(4n + 3)) { translate: 0 calc(var(--seat) * 0.5); }
+.seats > [data-taken] { background: var(--color-ink); box-shadow: none; }
+@media (max-width: 39.99rem) {
+  .departures > li { grid-template-columns: 4.75rem minmax(0, 1fr); }
+  .departure-seats { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0; }
+  .departure-seats > p { margin: 0; }
+}
+@media (min-width: 40rem) {
+  .departures > li { grid-template-columns: 6.5rem minmax(0, 1fr) 11.5rem; column-gap: 1.5rem; }
+  .departures > li:first-child { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) auto; column-gap: 1.75rem; padding: 0.9rem 1.75rem 0.9rem 0.9rem; border-radius: 1.5rem; }
+  .departures > li:first-child .departure-photo { height: 100%; min-height: 12.5rem; aspect-ratio: auto; border-radius: 1.1rem; }
+  .departures > li:first-child .departure-sign { display: block; width: fit-content; margin-bottom: 0.9rem; padding: 0.4rem 0.95rem 0.5rem; font-size: 1.25rem; font-weight: 700; text-shadow: 0 0 0.6em rgb(255 181 77 / 0.5); }
+  .departures > li:first-child .departure-left { display: none; }
+  .departures > li:first-child .departure-name { font: 600 1.625rem / 1.3 var(--font-display); letter-spacing: -0.01em; }
+  .departures > li:first-child .seats { --seat: 1.15rem; gap: 0.3rem; padding: 0.7rem 0.8rem calc(0.7rem + var(--seat) * 0.5); border-radius: 1rem; }
+  .departures > li:first-child .departure-seats { padding: 0; font-size: 1rem; }
+}

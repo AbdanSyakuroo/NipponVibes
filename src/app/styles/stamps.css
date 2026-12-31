@@ -1,0 +1,36 @@
+/* Stempel stasiun dan buku paspornya. */
+
+.stamps { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.5rem; padding-top: 1.75rem; border-top: 1px solid var(--color-rule); }
+.stamp { position: relative; width: clamp(8rem, 12vw, 10.5rem); aspect-ratio: 1; border-radius: 50%; }
+@media (max-width: 63.99rem), (max-width: 79.99rem) and (orientation: portrait) {
+  .stamps { gap: 1.1rem; padding-top: 1.25rem; }
+}
+.stamp:disabled { cursor: default; opacity: 1; }
+.stamp > svg { opacity: 0.2; transition: opacity 250ms, scale 250ms var(--ease-out); }
+.stamp:hover > svg { opacity: 0.42; }
+.stamp:active:not(:disabled) > svg { scale: 0.93; }
+.stamp::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px dashed currentColor; opacity: 0.6; }
+.stamp[data-got]::after { display: none; }
+/* Tinta cap tidak pernah rata. */
+.stamp[data-got] > svg { opacity: 0.94; rotate: -8deg; mask: radial-gradient(circle at 30% 24%, rgb(0 0 0 / 0.72), black 38%), radial-gradient(circle at 78% 80%, rgb(0 0 0 / 0.62), black 30%); mask-composite: intersect; animation: cap 420ms cubic-bezier(0.3, 0, 0.2, 1); }
+@keyframes cap { 0% { scale: 1.7; opacity: 0; } 55% { scale: 0.96; opacity: 1; } 100% { scale: 1; } }
+.stamp-small { display: block; aspect-ratio: 1; border-radius: 50%; }
+.stamp-small > svg { opacity: 0.3; transition: opacity 200ms; }
+:is(.stamp-small:hover, .stamp-link:hover > .stamp-small) > svg { opacity: 0.7; }
+.stamp-small[data-got] > svg { opacity: 1; }
+/* Buku paspor yang terbuka: sampul kulit biru tua, kertas pengaman bergaris halus, dan lipatan di tengahnya. */
+.stamp-book { --line: rgb(31 95 168 / 0.13); position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; margin-top: 1.5rem; padding: 1.75rem 1.25rem 1.5rem; border-radius: 1.1rem; background: repeating-radial-gradient(circle at 0 110%, transparent 0 0.7rem, var(--line) 0.7rem calc(0.7rem + 1px)), repeating-radial-gradient(circle at 100% -10%, transparent 0 0.7rem, rgb(200 20 42 / 0.09) 0.7rem calc(0.7rem + 1px)), #f4f8fb; box-shadow: 0 0 0 0.55rem var(--color-indigo), 0 0 0 0.62rem #a98a5e, 0 1.6rem 2rem -0.6rem rgb(11 22 38 / 0.45); margin-inline: 0.62rem; margin-bottom: 1.25rem; }
+.stamp-link { display: grid; justify-items: center; gap: 0.6rem; border-radius: 0.75rem; }
+.stamp-link > .stamp-small { width: min(100%, 9rem); }
+.stamp-name { display: grid; text-align: center; font-size: var(--text-sm); line-height: 1.35; color: var(--color-slate); }
+.stamp-name > b { font-size: 1.0625rem; color: var(--color-ink); }
+.stamp-link:hover .stamp-name > b { text-decoration: underline 2px; text-underline-offset: 4px; }
+@media (min-width: 48rem) {
+  .stamp-book { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; padding: 2.5rem 1.75rem 2.25rem; }
+  .stamp-book::before { content: ""; position: absolute; inset: 0 calc(50% - 3.5rem); background: linear-gradient(90deg, transparent, rgb(11 22 38 / 0.07) 38%, rgb(11 22 38 / 0.26) 49.6%, rgb(255 255 255 / 0.9) 50.6%, rgb(11 22 38 / 0.05) 62%, transparent); pointer-events: none; }
+  .stamp-book li:nth-child(4) { padding-left: 1rem; }
+  .stamp-book li:nth-child(3) { padding-right: 1rem; }
+}
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) { .stamp-book { padding: 3.25rem 2.75rem 2.75rem; border-radius: 1.5rem; } .stamp-link > .stamp-small { width: min(100%, 10rem); } }
+.stamp-book li:nth-child(odd) .stamp-small[data-got] { rotate: -7deg; }
+.stamp-book li:nth-child(even) .stamp-small[data-got] { rotate: 5deg; }

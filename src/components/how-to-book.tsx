@@ -1,18 +1,33 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useLocale } from "@/i18n/client";
 import { ScrollTrigger, useGSAP } from "@/motion/gsap";
 import { Photo } from "./photo";
 import { TicketFace } from "./ticket-face";
+import "@/app/styles/train.css";
 
 const steps = [
-  { title: "Pilih paket dan tanggal", text: "Harga langsung terhitung sesuai jumlah tamu dan tambahan yang Anda pilih.", status: "Dipilih" },
-  { title: "Bayar dalam 24 jam", text: "Kursi Anda ditahan selama itu. Lewat dari batas waktu, kursi dilepas lagi.", status: "Kursi ditahan" },
-  { title: "Simpan tiketnya", text: "Tiket muncul di halaman Perjalanan saya dan bisa dicetak atau disimpan sebagai PDF.", status: "Lunas" },
+  {
+    title: { id: "Pilih paket dan tanggal", en: "Choose a package and date" },
+    text: { id: "Harga langsung terhitung sesuai jumlah tamu dan tambahan yang Anda pilih.", en: "The price updates right away with the number of guests and extras you choose." },
+    status: { id: "Dipilih", en: "Chosen" },
+  },
+  {
+    title: { id: "Bayar dalam 24 jam", en: "Pay within 24 hours" },
+    text: { id: "Kursi Anda ditahan selama itu. Lewat dari batas waktu, kursi dilepas lagi.", en: "We hold your seats until then. After that, they are released again." },
+    status: { id: "Kursi ditahan", en: "Seats held" },
+  },
+  {
+    title: { id: "Simpan tiketnya", en: "Keep your ticket" },
+    text: { id: "Tiket muncul di halaman Perjalanan saya dan bisa dicetak atau disimpan sebagai PDF.", en: "Your ticket appears under My trips, ready to print or save as a PDF." },
+    status: { id: "Lunas", en: "Paid" },
+  },
 ];
 
 /** Cara memesan dalam tiga langkah. Tiketnya tergeletak di meja kursi dekat jendela, dan terisi mengikuti gulir atau langkah yang ditekan. */
 export function HowToBook({ depart, back }: { depart: string; back: string }) {
+  const { lang, t, many } = useLocale();
   const root = useRef<HTMLElement>(null);
   const chosen = useRef(false);
   const [step, setStep] = useState(0);
@@ -26,15 +41,15 @@ export function HowToBook({ depart, back }: { depart: string; back: string }) {
 
   return (
     <section ref={root} className="bg-mist">
-      <div className="wrap part grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+      <div className="wrap part grid grid-cols-[minmax(0,1fr)] items-center gap-6 md:grid-cols-[1fr_1.05fr] md:gap-9 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
         <div>
-          <h2 data-lines className="title-section">Tiga langkah sampai tiket di tangan</h2>
-          <ol className="mt-8 grid gap-1">
+          <h2 data-lines className="title-section">{t("Tiga langkah sampai tiket di tangan", "Three steps to a ticket in hand")}</h2>
+          <ol className="mt-4 grid gap-0.5 lg:mt-8 lg:gap-1">
             {steps.map((s, i) => (
-              <li key={s.title}>
+              <li key={i}>
                 <button type="button" aria-pressed={i === step} onClick={() => pick(i)} className="step">
                   <span aria-hidden className="step-number">{i + 1}</span>
-                  <span><b className="block text-lg">{s.title}</b><span className="mt-0.5 block max-w-[48ch] text-slate">{s.text}</span></span>
+                  <span><b className="block text-lg">{s.title[lang]}</b><span className="mt-0.5 block max-w-[48ch] text-slate not-lg:text-sm">{s.text[lang]}</span></span>
                 </button>
               </li>
             ))}
@@ -45,15 +60,15 @@ export function HowToBook({ depart, back }: { depart: string; back: string }) {
           <span aria-hidden className="seat-table" />
           <div data-tilt="10" className="ticket-lift seat-ticket">
             <TicketFace
-              label="Contoh tiket"
-              title="Jalur Kansai"
+              label={t("Contoh tiket", "Sample ticket")}
+              title={t("Jalur Kansai", "Kansai line")}
               cities={["kyoto", "nara", "osaka"]}
-              punched={step === 2}
+              punched={step === 2 ? t("Lunas", "Paid") : undefined} tight
               cells={[
-                { label: "Berangkat", value: depart },
-                { label: "Pulang", value: back },
-                { label: "Tamu", value: "2 orang" },
-                { label: "Status", value: steps[step]!.status },
+                { label: t("Berangkat", "Departs"), value: depart },
+                { label: t("Pulang", "Returns"), value: back },
+                { label: t("Tamu", "Guests"), value: many(2, "orang", "person", "people") },
+                { label: "Status", value: steps[step]!.status[lang] },
               ]}
             />
             <span aria-hidden className="glint" />

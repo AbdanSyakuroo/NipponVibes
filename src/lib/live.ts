@@ -1,4 +1,5 @@
 import "server-only";
+import type { Pair } from "@/i18n/locale";
 import type { Fall } from "@/scene/places";
 
 // Data dari layanan publik tanpa kunci. Kalau layanannya mati, halaman tetap jalan tanpa data ini.
@@ -11,16 +12,16 @@ async function getJson<T>(url: string, revalidate: number): Promise<T | null> {
   }
 }
 
-const describe = (code: number) =>
-  code === 0 ? "cerah"
-  : code <= 2 ? "cerah berawan"
-  : code === 3 ? "berawan"
-  : code <= 48 ? "berkabut"
-  : code <= 67 ? "hujan"
-  : code <= 77 ? "bersalju"
-  : code <= 82 ? "hujan deras"
-  : code <= 86 ? "hujan salju"
-  : "badai petir";
+const describe = (code: number): Pair =>
+  code === 0 ? { id: "cerah", en: "clear" }
+  : code <= 2 ? { id: "cerah berawan", en: "partly cloudy" }
+  : code === 3 ? { id: "berawan", en: "cloudy" }
+  : code <= 48 ? { id: "berkabut", en: "foggy" }
+  : code <= 67 ? { id: "hujan", en: "raining" }
+  : code <= 77 ? { id: "bersalju", en: "snowing" }
+  : code <= 82 ? { id: "hujan deras", en: "raining hard" }
+  : code <= 86 ? { id: "hujan salju", en: "snowing" }
+  : { id: "badai petir", en: "stormy" };
 
 /** Hujan dan salju sungguhan ikut turun di foto kotanya. */
 const fallOf = (code: number): Fall | null =>

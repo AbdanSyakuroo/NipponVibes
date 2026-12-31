@@ -1,0 +1,23 @@
+/* Jendela ke tujuan berikutnya. */
+
+.next-ride { display: grid; gap: 1.4rem; padding: 1.5rem var(--side) 0; background: linear-gradient(#1d2a3e, var(--color-night) 62%); color: white; }
+.next-window { position: relative; height: 13.5rem; overflow: hidden; border-radius: 2rem; box-shadow: 0 0 0 0.5rem #0a1220, 0 0 0 0.62rem #a98a5e; }
+.next-window > .scene { border-radius: inherit; }
+@media (max-width: 63.99rem), (max-width: 79.99rem) and (orientation: portrait) { .next-ride:not(.next-boxed) { padding-bottom: 0.5rem; } }
+/* Tablet: jendelanya di kiri, papan dan tombolnya di kanan. */
+@media (min-width: 48rem) and (max-width: 63.99rem), (min-width: 64rem) and (max-width: 79.99rem) and (orientation: portrait) {
+  .next-ride { grid-template-columns: minmax(0, 1fr) 17.5rem; align-items: center; gap: 2rem; padding-top: 2.25rem; }
+  .next-window { height: 21rem; }
+}
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) {
+  .next-ride { grid-template-columns: minmax(0, 1fr) clamp(19rem, 23vw, 25rem); align-items: center; gap: clamp(1.75rem, 3vw, 4rem); padding: 4.5rem clamp(1.75rem, 3vw, 4rem) 1rem; }
+  .next-window { height: clamp(26rem, 74svh, 44rem); border-radius: 3.5rem; }
+}
+
+.next-boxed { padding: 1.1rem 1.1rem 1.5rem; border-radius: 2rem; }
+.next-boxed .next-window { height: 12rem; border-radius: 1.5rem; }
+@media (min-width: 48rem) and (max-width: 63.99rem), (min-width: 64rem) and (max-width: 79.99rem) and (orientation: portrait) { .next-boxed { padding: 1.4rem 1.75rem 1.4rem 1.4rem; } .next-boxed .next-window { height: 17rem; } }
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) {
+  .next-boxed { padding: 1.6rem 3rem 1.6rem 1.6rem; border-radius: 3.5rem; }
+  .next-boxed .next-window { height: clamp(20rem, 54svh, 30rem); border-radius: 2.75rem; }
+}

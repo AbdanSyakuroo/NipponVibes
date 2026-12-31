@@ -1,7 +1,7 @@
 """Moncong kereta yang masuk peron di beranda: public/images/moncong.webp.
 
 Bentuknya dihitung dari fungsi yang sama dengan kereta 3D di pembuka (src/scene/train/body.ts), dilihat tegak
-lurus dari samping dan dipendekkan supaya muat di layar. Warnanya memakai gradasi .car di station.css, jadi
+lurus dari samping dan dipendekkan supaya muat di layar. Warnanya memakai gradasi .car di train.css, jadi
 sambungannya dengan gerbong pertama tidak terlihat. Kalau gradasi atau garis .car berubah, ubah juga di sini.
 
 Jalankan: python scripts/build-nose.py   (butuh numpy dan Pillow)

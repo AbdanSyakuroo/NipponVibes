@@ -17,6 +17,7 @@ export function HeaderShell({ children }: { children: ReactNode }) {
       const hero = document.querySelector("[data-hero]");
       const title = hero?.querySelector("[data-title], h1");
       el.dataset.solid = String(!hero || hero.getBoundingClientRect().bottom < el.offsetHeight || (!!title && title.getBoundingClientRect().top < el.offsetHeight));
+      el.toggleAttribute("data-moved", scrollY > 16);
       const foot = document.querySelector("body > footer");
       el.dataset.end = String(!!foot && foot.getBoundingClientRect().top < el.offsetHeight);
       const steady = !!hero?.hasAttribute("data-steady") && hero.getBoundingClientRect().bottom > innerHeight;
@@ -27,7 +28,8 @@ export function HeaderShell({ children }: { children: ReactNode }) {
     };
     update();
     addEventListener("scroll", update, { passive: true });
-    return () => removeEventListener("scroll", update);
+    addEventListener("resize", update);
+    return () => { removeEventListener("scroll", update); removeEventListener("resize", update); };
   }, [path]);
   return (
     <header ref={ref} style={{ viewTransitionName: "site-header" }} className="site-header no-print">

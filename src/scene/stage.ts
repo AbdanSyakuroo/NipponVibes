@@ -1,3 +1,4 @@
+import { motion } from "./pause";
 import { coverOf, placeOf, type Fall, type PlaceId } from "./places";
 import { createRenderer, type Dim, type Frame, type Letters, type Renderer, type Shot } from "./renderer";
 import type { Pass } from "./train/cabin";
@@ -8,6 +9,8 @@ import type { Ride } from "./train/ride";
 
 const TRAVEL = 1.3; // detik untuk berjalan dari satu tempat ke tempat berikutnya
 const BOARD = 3.1, LEG = 2.4; // di beranda: detik untuk naik kereta, dan dari satu kota ke kota berikutnya
+const SWIFT = 0.64; // di HP dan tablet perjalanannya sependek ini, sejalan dengan jeda teksnya di scene.css
+const UPRIGHT = "(max-width: 79.99rem) and (orientation: portrait)", NARROW = `(max-width: 63.99rem), ${UPRIGHT}`, ON_GLASS = `(max-width: 63.99rem) and (min-height: 30.01rem), ${UPRIGHT}`; // di layar tegak, cerita kotanya ditulis di atas kaca jendela
 const RISE = 1.5; // detik sampai semua huruf nama berdiri di tempatnya
 const clamp = (v: number, low = 0, high = 1) => Math.min(high, Math.max(low, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2);
@@ -28,30 +31,36 @@ let time = 8, previous = 0, frame = 0, drawnAt = 0;
 let pace = 1;
 let quality = 1, slow = 0;
 
-// ---------- Tombol jeda ----------
-
-const listeners = new Set<() => void>();
-let paused = typeof window !== "undefined" && localStorage.getItem("gerak") === "jeda";
-export const motion = {
-  subscribe: (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; },
-  isPaused: () => paused,
-  toggle: () => {
-    paused = !paused;
-    localStorage.setItem("gerak", paused ? "jeda" : "jalan");
-    listeners.forEach((fn) => fn());
-    wake();
-  },
-};
+motion.subscribe(() => wake());
 
 const coarse = () => matchMedia("(pointer: coarse)").matches;
 
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /** Boleh dan bisa menampilkan pemandangan yang bergerak? */
-export const canMove = () => !matchMedia("(prefers-reduced-motion: reduce)").matches && !!getRenderer();
+export const canMove = () => !reduced() && !!getRenderer();
+
+/**
+ * Browser yang baru dibuka butuh sampai setengah detik untuk menyiapkan kartu grafisnya, dan permintaan kanvas yang pertama
+ * menahan seluruh halaman selama itu. Jadi yang pertama meminta adalah utas lain, sementara halamannya tetap bisa dipakai.
+ */
+let warm: Promise<void> | undefined;
+const warmUp = () => (warm ??= new Promise((done) => {
+  setTimeout(done, 1200);
+  try {
+    const address = URL.createObjectURL(new Blob(['try { new OffscreenCanvas(1, 1).getContext("webgl2"); } catch {} postMessage(0);'])), worker = new Worker(address);
+    worker.onmessage = () => { worker.terminate(); URL.revokeObjectURL(address); done(); };
+  } catch { done(); }
+}));
 
 /** Di HP dan tablet, foto biasa tampil lebih dulu dan mesin 3D baru dinyalakan setelah halaman selesai dimuat. */
 export function whenReady(start: () => void) {
-  if (!coarse() || renderer) return start(), () => {};
-  let idle = 0;
+  if (renderer || reduced()) return start(), () => {};
+  let idle = 0, gone = false;
+  if (!coarse()) {
+    void warmUp().then(() => { if (!gone) start(); });
+    return () => { gone = true; };
+  }
   const later = () => { idle = window.setTimeout(start, 900); };
   if (document.readyState === "complete") later();
   else addEventListener("load", later, { once: true });
@@ -119,8 +128,8 @@ function tick(now: number) {
   if (now - drawnAt < (active.busy ? 7.5 : 15.5)) return;
   const dt = Math.min(0.05, (now - (drawnAt || now)) / 1000);
   drawnAt = now;
-  pace = follow(pace, paused ? 0 : 1, dt, 0.45);
-  if (paused && pace < 0.01) pace = 0;
+  pace = follow(pace, motion.isPaused() ? 0 : 1, dt, 0.45);
+  if (motion.isPaused() && pace < 0.01) pace = 0;
   time += dt * pace;
   pointer.x = follow(pointer.x, pointer.toX, dt, 0.28);
   pointer.y = follow(pointer.y, pointer.toY, dt, 0.28);
@@ -201,7 +210,8 @@ export class Scene {
   private letters = new Map<PlaceId, Letters | null>();
   private size = { width: 0, height: 0 };
   private dim: Dim = [0, 0, 0];
-  private cabin: { frame: Frame; round: number } | null = null;
+  private cabin: { frame: Frame; round: number; dim: Dim } | null = null;
+  private swift = 1;
   private moved = 0;
   private settled = 0;
   private broken = new Set<PlaceId>();
@@ -275,12 +285,13 @@ export class Scene {
     if (!width || !height || (width === this.size.width && height === this.size.height)) return;
     this.size = { width, height };
     // Tingginya sama dengan .shade-top dan .shade-bottom di CSS.
-    const { dim, hero } = this.options, rem = parseFloat(getComputedStyle(document.documentElement).fontSize) / height, wide = matchMedia("(min-width: 64rem)").matches;
+    const { dim, hero } = this.options, rem = parseFloat(getComputedStyle(document.documentElement).fontSize) / height, wide = !matchMedia(NARROW).matches;
+    this.swift = wide ? 1 : SWIFT;
     this.dim = [dim && wide ? 1 : 0, hero ? 9 * rem : 0, dim && !wide ? Math.min(0.62, 27 * rem) : 0];
     const pane = this.options.film && this.root.querySelector<HTMLElement>("[data-window]");
     if (pane) {
       const r = pane.getBoundingClientRect(), box = this.options.box.getBoundingClientRect();
-      this.cabin = { frame: { x: r.left - box.left, y: r.top - box.top, width: r.width, height: r.height }, round: parseFloat(getComputedStyle(pane).borderRadius) || 0 };
+      this.cabin = { frame: { x: r.left - box.left, y: r.top - box.top, width: r.width, height: r.height }, round: parseFloat(getComputedStyle(pane).borderRadius) || 0, dim: [0, 0, matchMedia(ON_GLASS).matches ? Math.min(0.62, (22 * rem * height) / r.height) : 0] };
     }
     this.letters.forEach((l) => renderer?.forget(l));
     this.letters.clear();
@@ -431,7 +442,7 @@ export class Scene {
       this.way = this.way === 1 ? -1 : 1;
       this.options.onShow?.(this.target);
     }
-    this.x += (this.way * dt * (this.target === end || this.target === start ? 1 : 2.2)) / (film ? (this.low ? LEG : BOARD) : TRAVEL);
+    this.x += (this.way * dt * (this.target === end || this.target === start ? 1 : 2.2)) / (film ? (this.low ? LEG : BOARD) * this.swift : TRAVEL);
     this.moved = clamp(this.x) - before;
     if (this.low) onSpeed?.(Math.sin(Math.PI * clamp(this.x)) ** 1.5);
     if (this.x > 0 && this.x < 1) return;
@@ -459,7 +470,7 @@ export class Scene {
       shift: [(pointer.x + Math.sin(time * 0.31) * 0.12 * pace) * 0.02, (pointer.y + Math.cos(time * 0.23) * 0.12 * pace) * 0.013],
       forward: on * 0.14 + walk,
       fall: fall ?? placeOf(id).fall,
-      dim: this.dim,
+      dim: film && index && this.cabin ? this.cabin.dim : this.dim,
     };
   }
 

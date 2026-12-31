@@ -3,9 +3,12 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Check, ChevronDown } from "lucide-react";
+import { useLocale } from "@/i18n/client";
 import type { PhotoId } from "@/scene/places";
 import { Photo } from "./photo";
 import { usePopup } from "./use-popup";
+import { usePull } from "./use-pull";
+import "@/app/styles/options.css";
 
 export type Option = {
   value: string;
@@ -23,6 +26,7 @@ export type Option = {
 
 type Props = {
   label: string;
+  /** Nama dan nilainya ditulis dengan kata Indonesianya, dan diterjemahkan saat masuk ke alamat. */
   name: string;
   options: Option[];
   value: string;
@@ -32,10 +36,11 @@ type Props = {
   className?: string;
 };
 
-/** Pilihan dengan foto dan keterangan. Fokusnya tetap di tombol, jadi panah, Enter, Esc, Home, End, dan mengetik huruf awal bekerja seperti dropdown biasa. */
+/** Pilihan dengan foto dan keterangan. Fokusnya tetap di tombol, jadi panah, Enter, Esc, Home, End, dan mengetik huruf awal bekerja seperti dropdown biasa. Di HP daftarnya jadi laci dari bawah layar. */
 export function Select({ label, name, options, value: given, onPick, look = "choice", className = "" }: Props) {
-  const id = useId();
+  const id = useId(), { field } = useLocale();
   const root = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null), list = useRef<HTMLUListElement>(null);
+  const box = useRef<HTMLDivElement>(null), cover = useRef<HTMLDivElement>(null);
   const typed = useRef({ text: "", at: 0 });
   const [value, setValue] = useState(given), [seen, setSeen] = useState(given);
   // Mengikuti alamat, misalnya setelah tombol kembali.
@@ -43,11 +48,13 @@ export function Select({ label, name, options, value: given, onPick, look = "cho
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
   const chosen = Math.max(0, options.findIndex((o) => o.value === value)), now = options[chosen]!;
-  usePopup(root, list, open);
+  const close = () => setOpen(false);
+  usePopup(root, box, open, { cover, close });
+  const pull = usePull(box, close);
 
   useEffect(() => {
     if (!open) return;
-    const away = (e: PointerEvent) => { const t = e.target as Node; if (!root.current?.contains(t) && !list.current?.contains(t)) setOpen(false); };
+    const away = (e: PointerEvent) => { const t = e.target as Node; if (![root, box, cover].some((r) => r.current?.contains(t))) setOpen(false); };
     addEventListener("pointerdown", away);
     return () => removeEventListener("pointerdown", away);
   }, [open]);
@@ -78,7 +85,7 @@ export function Select({ label, name, options, value: given, onPick, look = "cho
 
   return (
     <div ref={root} data-open={open || undefined} className={`select select-${look} ${className}`}>
-      <input type="hidden" name={name} value={value} />
+      <input type="hidden" {...field(name, value)} />
       <span id={`${id}-l`} onClick={() => { button.current?.focus(); show(); }} className={look === "field" ? "mb-1.5 block font-bold" : "select-label"}>{label}</span>
       <button
         ref={button} type="button" role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-d`} aria-labelledby={`${id}-l`}
@@ -88,14 +95,18 @@ export function Select({ label, name, options, value: given, onPick, look = "cho
       >
         <span className="truncate">{now.label}</span><ChevronDown aria-hidden className="select-arrow" />
       </button>
-      <ul ref={list} id={`${id}-d`} role="listbox" aria-label={label} popover="manual" data-lenis-prevent data-wide={options.some((o) => o.photo || o.note) ? 340 : 230} className="options" onPointerDown={(e) => e.preventDefault()}>
-        {options.map((o, i) => (
-          <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={i === chosen} data-at={i === at || undefined} onPointerMove={() => i !== at && setAt(i)} onClick={() => pick(i)} className="option">
-            <OptionFace {...o} />
-            <Check aria-hidden className="option-check" />
-          </li>
-        ))}
-      </ul>
+      <div ref={cover} popover="manual" className="drawer-cover" onMouseDown={(e) => e.preventDefault()} onClick={close} />
+      <div ref={box} popover="manual" data-lenis-prevent data-wide={options.some((o) => o.photo || o.note) ? 340 : 230} className="options" onMouseDown={(e) => e.preventDefault()}>
+        <div aria-hidden {...pull} className="drawer-head"><b>{label}</b></div>
+        <ul ref={list} id={`${id}-d`} role="listbox" aria-label={label}>
+          {options.map((o, i) => (
+            <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={i === chosen} data-at={i === at || undefined} onPointerMove={() => i !== at && setAt(i)} onClick={() => pick(i)} className="option">
+              <OptionFace {...o} />
+              <Check aria-hidden className="option-check" />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

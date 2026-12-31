@@ -1,0 +1,79 @@
+/* Kartu pos dari yang sudah pulang, dan kartu kosong untuk menulisnya. */
+
+/* Kain nila dengan jahitan sashiko, motif daun rami (asanoha). */
+.cloth { position: relative; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='166.28' viewBox='0 0 96 166.28' fill='none' stroke='%239db7e0' stroke-opacity='.2' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='5 4.2'%3E%3Cpath d='M0 0l48 27.71L96 0M48 27.71v55.43M0 0v55.43l48 27.71 48-27.71V0M0 55.43l48-27.71 48 27.71M0 0l48 83.14L96 0M0 166.28l48-27.71 48 27.71M48 138.57V83.14M0 166.28v-55.43l48-27.71 48 27.71v55.43M0 110.85l48 27.72 48-27.72M0 166.28l48-83.14 48 83.14M0 55.43v55.42M96 55.43v55.42M0 83.14h96M0 55.43l0 0M0 0h96'/%3E%3C/svg%3E") 50% 0 / 6rem auto, linear-gradient(#1b3560, var(--color-indigo) 55%, #10213f); color: white; }
+.mails { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1.75rem clamp(1.25rem, 2.4vw, 2.5rem); margin-top: 1.5rem; }
+.mail { display: grid; grid-template-rows: auto 1fr; padding: 0.7rem; border-radius: 0.4rem; background: white; color: var(--color-ink); box-shadow: 0 1.4rem 2.2rem -0.8rem rgb(4 9 18 / 0.7); transition: rotate 420ms var(--ease-out), translate 420ms var(--ease-out); }
+.mail:nth-child(odd) { rotate: -1.1deg; }
+.mail:nth-child(even) { rotate: 0.9deg; }
+.mail:hover { rotate: 0deg; translate: 0 -0.35rem; }
+.mail-photo { position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 0.2rem; background: var(--color-mist); }
+.mail-text { position: relative; display: flex; min-width: 0; flex-direction: column; padding: 1.1rem 0.6rem 0.6rem; }
+.mail-story { margin-top: 0.9rem; font: 400 1.375rem / 1.45 var(--font-display); white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 9; overflow: hidden; }
+.mail-mark { position: absolute; right: 0.2rem; top: -3.4rem; width: 6.75rem; aspect-ratio: 1; padding: 0.3rem; border-radius: 50%; background: rgb(255 255 255 / 0.93); rotate: 9deg; }
+/* HP: kartunya digeser ke samping. */
+@media (max-width: 47.99rem) {
+  .cloth { overflow: clip; }
+  .mails:has(> :nth-child(2)) { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0.6rem calc(-1 * var(--side)) -2rem; padding: 0.9rem var(--side) 3rem; scroll-padding-inline: var(--side); }
+  .mails > .mail:not(:only-child) { flex: none; width: min(82vw, 24rem); scroll-snap-align: start; }
+}
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) {
+  .mails { margin-top: 3.5rem; }
+  .mail { padding: 0.9rem; }
+  .mail-text { padding: 1.5rem 0.75rem 0.6rem; }
+  .mail-mark { width: 8rem; top: -4rem; }
+  /* Kartu yang sendirian melebar: foto di kiri, ceritanya di kanan. */
+  .mails:not([data-plain]) > .mail:only-child {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    .mail-text { justify-content: center; padding: 2rem 2.5rem; }
+    figcaption { display: flex; min-height: 7rem; flex-direction: column; align-items: flex-start; justify-content: flex-end; margin-top: 0; padding-right: 8.5rem; }
+    .mail-story { font-size: clamp(1.5rem, 2.4vw, 2.25rem); }
+    .mail-mark { top: auto; right: 1.5rem; bottom: 1.5rem; }
+    .mail-photo { aspect-ratio: auto; min-height: 17rem; }
+  }
+}
+/* Tablet: dua kartu sebaris. Kartu ganjil terakhir melebar, dan ceritanya dapat separuhnya. */
+@media (min-width: 48rem) and (max-width: 63.99rem), (min-width: 64rem) and (max-width: 79.99rem) and (orientation: portrait) {
+  .mails { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mails:not([data-plain]) > .mail:nth-child(odd):last-child {
+    grid-area: auto / 1 / auto / -1; grid-template: auto / repeat(2, minmax(0, 1fr));
+    .mail-text { justify-content: center; padding: 1.5rem; }
+    figcaption { display: flex; min-height: 7rem; flex-direction: column; align-items: flex-start; justify-content: flex-end; margin-top: 0; padding-right: 5.25rem; }
+    .mail-story { font-size: 1.5rem; }
+    .mail-mark { top: auto; right: 0.9rem; bottom: 1.1rem; width: 5.5rem; }
+    .mail-photo { aspect-ratio: auto; min-height: 17rem; }
+  }
+}
+
+/* Kartu pos kosong di halaman pesanan, dan kainnya sebagai alas yang tidak selebar layar. */
+.cloth-inset { padding: 1.5rem 1rem 1.75rem; border-radius: 1.75rem; }
+.cloth-inset > .title-section { padding-inline: 0.35rem; }
+.mail-write { width: 100%; rotate: none !important; translate: none !important; }
+.mail-write :focus-visible { outline-color: var(--color-red); }
+.mail-write .ruled { flex: 1; min-height: calc(var(--row) * 5); }
+.star-pick { display: flex; margin: 0.15rem 0 0 -0.55rem; }
+.star-pick > label { display: grid; width: 3rem; height: 3rem; cursor: pointer; place-items: center; border-radius: 0.75rem; color: #8493a8; transition: color 140ms; }
+.star-pick svg { width: 2.1rem; height: 2.1rem; stroke-width: 1.5; fill: transparent; transition: fill 140ms, scale 240ms var(--ease-out); }
+.star-pick > label:is(:has(:checked), :has(~ label :checked)) { color: var(--color-red); }
+.star-pick > label:is(:has(:checked), :has(~ label :checked)) svg { fill: currentColor; }
+.star-pick > label:has(:checked) svg { scale: 1.12; }
+/* Pesan salahnya hilang begitu isiannya sudah benar. */
+.star-pick:has(:checked) + p, .mail-write .ruled:valid + p { display: none; }
+.star-pick > label:has(:focus-visible) { outline: 3px solid var(--color-red); outline-offset: -3px; }
+@media (hover: hover) {
+  .star-pick:hover > label { color: #8493a8; }
+  .star-pick:hover > label svg { fill: transparent; }
+  .star-pick > label:is(:hover, :has(~ label:hover)) { color: var(--color-red); }
+  .star-pick > label:is(:hover, :has(~ label:hover)) svg { fill: rgb(200 20 42 / 0.28); }
+}
+[data-fresh] .mail-mark { animation: stamp 320ms 500ms var(--ease-in-out) both; }
+@media (min-width: 48rem) { .cloth-inset { padding: 2.25rem; border-radius: 2.25rem; } .cloth-inset > .title-section { padding: 0; } .cloth-inset > .mails { margin-top: 1.75rem; } }
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) { .cloth-inset { padding: 3.25rem clamp(2.5rem, 4vw, 4rem) 4rem; } }
+
+/* Ulasan di halaman paket: sisi tulisannya saja. */
+.mails[data-plain] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin-top: 0; }
+.mails[data-plain] > .mail { display: block; padding: 0; border-radius: 0.6rem; background: var(--color-mist); box-shadow: none; rotate: none; translate: none; }
+.mails[data-plain] > .mail:nth-child(odd):last-child { grid-column: 1 / -1; }
+.mails[data-plain] .mail-text { display: flow-root; padding: 1.25rem; }
+.mails[data-plain] .mail-mark { position: static; float: right; width: 5.75rem; margin: -0.35rem -0.35rem 0.35rem 0.75rem; padding: 0; background: none; }
+.mails[data-plain] .mail-story { display: block; margin-top: 0.75rem; font-size: 1.1875rem; line-height: 1.5; overflow: visible; }

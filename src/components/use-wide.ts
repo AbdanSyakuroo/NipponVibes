@@ -1,13 +1,16 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
-const query = "(min-width: 64rem)";
-const subscribe = (notify: () => void) => {
-  const list = matchMedia(query);
-  list.addEventListener("change", notify);
-  return () => list.removeEventListener("change", notify);
-};
+/** Apakah layarnya memenuhi syarat ini? Di server dianggap layar lebar. */
+export function useMedia(query: string) {
+  const subscribe = useCallback((notify: () => void) => {
+    const list = matchMedia(query);
+    list.addEventListener("change", notify);
+    return () => list.removeEventListener("change", notify);
+  }, [query]);
+  return useSyncExternalStore(subscribe, () => matchMedia(query).matches, () => true);
+}
 
 /** Layar cukup lebar untuk papan mengapung di samping peta? */
-export const useWide = () => useSyncExternalStore(subscribe, () => matchMedia(query).matches, () => true);
+export const useWide = () => useMedia("(min-width: 48rem)");

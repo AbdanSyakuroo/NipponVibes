@@ -1,0 +1,81 @@
+/* Dropdown dan saran, dan laci dari bawah layar di HP. */
+
+/* ---------- Isian dengan daftar pilihan ---------- */
+
+.select { position: relative; min-width: 0; }
+.select-choice { border-radius: 0.75rem; transition: background-color 180ms; }
+.select-choice:hover, .select-choice[data-open], .select-choice:focus-within { background: var(--color-mist); }
+.select-choice:has(:focus-visible) { outline: 3px solid var(--color-red); outline-offset: -1px; }
+.select-label { position: absolute; z-index: 1; inset: 0.5rem 1rem auto; font-size: var(--text-sm); line-height: 1.5; color: var(--color-slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.select-choice :is(.select-button, .select-input) { display: flex; width: 100%; min-height: 3.75rem; align-items: flex-end; justify-content: space-between; gap: 0.5rem; padding: 1.75rem 1rem 0.5rem; font-weight: 700; text-align: left; outline: none; background: transparent; }
+.select-choice .select-input { display: block; padding-right: 3rem; text-overflow: ellipsis; }
+.select-field .select-button { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; text-align: left; font-weight: 700; }
+.select-field[data-open] .select-button { border-color: var(--color-ink); }
+.select-arrow { flex: none; width: 1.25rem; height: 1.25rem; margin-bottom: 0.1rem; color: var(--color-red); transition: rotate 260ms var(--ease-out); }
+.select[data-open] .select-arrow { rotate: 180deg; }
+.select-clear { position: absolute; right: 0.35rem; bottom: 0.1rem; display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 0.6rem; color: var(--color-slate); }
+.select-clear:hover { color: var(--color-ink); }
+
+.options {
+  position: fixed; margin: 0; padding: 0.4rem; border: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-rule) transparent;
+  border-radius: 1.1rem; background: white; color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-rule), 0 1.5rem 3rem -1rem rgb(11 22 38 / 0.45), 0 0.4rem 1rem -0.4rem rgb(11 22 38 / 0.2);
+  animation: options-down 240ms var(--ease-out);
+}
+.options[data-side="atas"] { animation-name: options-up; }
+@keyframes options-down { from { clip-path: inset(0 0 100% 0 round 1.1rem); translate: 0 -0.5rem; } to { clip-path: inset(-4rem); } }
+@keyframes options-up { from { clip-path: inset(100% 0 0 0 round 1.1rem); translate: 0 0.5rem; } to { clip-path: inset(-4rem); } }
+
+.option { position: relative; display: flex; min-height: 3.25rem; align-items: center; gap: 0.85rem; padding: 0.4rem 0.75rem 0.4rem 0.45rem; border-radius: 0.8rem; cursor: pointer; }
+.option[data-at] { background: var(--color-mist); }
+.option-photo { position: relative; flex: none; width: 3.25rem; height: 2.75rem; overflow: hidden; border-radius: 0.8rem; background: var(--color-indigo); }
+.option-photo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px #0c1118; }
+.option-photo img { transition: scale 500ms var(--ease-out); }
+.option[data-at] .option-photo img { scale: 1.14; }
+.option-icon { display: grid; flex: none; width: 3.25rem; height: 2.75rem; place-items: center; border-radius: 0.8rem; background: var(--color-mist); transition: background-color 180ms, color 180ms; }
+.option-icon svg { width: 1.3rem; height: 1.3rem; }
+.option[data-at] .option-icon { background: var(--color-ink); color: white; }
+.option-text { display: grid; min-width: 0; flex: 1; line-height: 1.35; }
+.option-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.option-name > span { color: var(--color-slate); }
+.option-note { overflow: hidden; font-size: var(--text-sm); color: var(--color-slate); text-overflow: ellipsis; white-space: nowrap; }
+.option-side { flex: none; font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.option-check { flex: none; width: 1.15rem; height: 1.15rem; margin-left: -0.3rem; color: var(--color-red); visibility: hidden; }
+.option[aria-selected="true"] .option-check { visibility: visible; }
+mark { background: rgb(255 181 77 / 0.5); color: inherit; border-radius: 0.2em; }
+
+/* data-shown membuka daftarnya di browser tanpa popover, misalnya iPhone dengan iOS 16. */
+:is(.options, .drawer-cover):not(:is(:popover-open, [data-shown])) { display: none; }
+:is(.options, .drawer-cover)[data-shown] { z-index: 60; }
+:root:has(.drawer-cover[data-shown]) .tab-bar { display: none; }
+
+@media (max-width: 39.99rem) { .options .option-side { font-size: 0.875rem; } }
+
+/* ---------- Laci dari bawah layar ---------- */
+
+.drawer-cover { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: rgb(11 22 38 / 0.55); touch-action: none; transition: opacity 320ms; opacity: 0; }
+.drawer-cover:is(:popover-open, [data-shown]) { opacity: 1; }
+@starting-style { .drawer-cover:is(:popover-open, [data-shown]) { opacity: 0; } }
+.drawer, .options[data-side="laci"] { inset: auto 0 0; flex-direction: column; width: 100%; max-width: none; max-height: min(86dvh, 48rem); margin: 0; padding: 0; border: 0; overflow: hidden; border-radius: 1.5rem 1.5rem 0 0; background: white; color: var(--color-ink); box-shadow: none; animation: none; translate: 0 100%; transition: translate 360ms var(--ease-out); }
+.drawer { position: fixed; }
+.drawer[open], .options[data-side="laci"]:is(:popover-open, [data-shown]) { display: flex; translate: 0; }
+@starting-style { .drawer[open], .options[data-side="laci"]:is(:popover-open, [data-shown]) { translate: 0 100%; } }
+.drawer::backdrop { background: rgb(11 22 38 / 0.55); opacity: 0; transition: opacity 320ms; }
+.drawer[open]::backdrop { opacity: 1; }
+@starting-style { .drawer[open]::backdrop { opacity: 0; } }
+/* Saat ditutup. */
+:is(.drawer, .drawer-cover, .options)[data-away] { pointer-events: none; }
+.drawer[data-away], .options[data-side="laci"][data-away] { translate: 0 100%; transition-duration: 280ms; }
+.drawer-cover[data-away], .drawer[data-away]::backdrop { opacity: 0; transition-duration: 280ms; }
+
+.drawer-head { position: relative; display: none; flex: none; min-height: 4.1rem; align-items: center; justify-content: space-between; padding: 0.9rem 0.6rem 0 1.25rem; font: 600 1.25rem / 1.3 var(--font-display); touch-action: none; user-select: none; }
+:is(.drawer, .options[data-side="laci"]) > .drawer-head { display: flex; }
+.drawer-head::before { content: ""; position: absolute; top: 0.55rem; left: 50%; width: 2.5rem; height: 0.3rem; translate: -50%; border-radius: 1rem; background: #c3ccd9; }
+.drawer-close { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 50%; color: var(--color-slate); }
+.drawer-close:active { background: var(--color-mist); }
+.options[data-side="laci"] > ul { overflow-y: auto; overscroll-behavior: contain; padding: 0.35rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px)); }
+.options[data-side="laci"] .option { min-height: 3.6rem; }
+
+.drawer-body { display: grid; gap: 1.35rem; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 1.25rem 1.25rem; }
+.drawer-body fieldset { min-width: 0; }
+.drawer-title { margin-bottom: 0.6rem; font-weight: 700; color: var(--color-slate); }
+.drawer-foot { display: flex; flex: none; gap: 0.6rem; padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--color-rule); }

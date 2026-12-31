@@ -1,0 +1,15 @@
+/* Perhentian yang berurutan: hari perjalanan, dan langkah di formulir pemesanan. */
+
+.stops { --x: 0.85rem; --y: 0.9rem; position: relative; }
+.stop { position: relative; padding-left: 2.6rem; }
+.stop::before { content: ""; position: absolute; left: var(--x); top: var(--y); width: 3px; height: 100%; margin-left: -1.5px; background: var(--color-rule); transition: background-color 400ms; }
+.stop:nth-last-child(1 of .stop)::before { display: none; }
+.stop[data-past]::before { background: var(--color-red); }
+.stop:not(:has(> .stop-dot))::after, .stop > .stop-dot { content: ""; position: absolute; left: var(--x); top: var(--y); width: 1.3rem; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 0.28rem solid var(--city, var(--color-slate)); background: white; box-shadow: 0 0 0 0.2rem white; }
+.stop-dot > svg { display: none; }
+.stop-dot[data-done] { display: grid; place-items: center; border-color: var(--color-red) !important; background: var(--color-red) !important; }
+.stop-dot[data-done] > svg { display: block; width: 0.85rem; height: 0.85rem; flex: none; color: white; }
+/* Keretanya meluncur ke perhentian yang sedang dibaca atau diisi, seperti di menu bawah HP. */
+.stops-train { position: absolute; z-index: 1; top: var(--y); left: var(--x); display: grid; width: 2rem; aspect-ratio: 1; margin: -1rem; place-items: center; border-radius: 50%; background: var(--color-red); color: white; box-shadow: 0 0 0 0.22rem white, 0 0.35rem 0.9rem rgb(200 20 42 / 0.4); transition: translate 620ms var(--ease-in-out); }
+.stops-train > svg { width: 1.1rem; height: 1.1rem; }
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) { .stop { padding-left: 3.25rem; } }

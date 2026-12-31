@@ -1,0 +1,37 @@
+/* Formulir pemesanan. */
+
+@keyframes month-turn { from { transform: translateX(calc(var(--way) * 1.5rem)); opacity: 0; } }
+.month-turn { animation: month-turn 260ms var(--ease-out); }
+[data-way="next"] { --way: 1; }
+[data-way="back"] { --way: -1; }
+
+.tick-row { display: flex; min-height: 4rem; cursor: pointer; align-items: center; gap: 0.9rem; padding: 0.6rem 1.1rem; border-radius: 0.75rem; box-shadow: inset 0 0 0 1px rgb(82 96 122 / 0.6); transition: box-shadow 200ms, background-color 200ms; }
+.tick-row:hover { box-shadow: inset 0 0 0 1px var(--color-ink); }
+.tick-row:has(:checked) { box-shadow: inset 0 0 0 2px var(--color-red); background: rgb(200 20 42 / 0.04); }
+
+.book-stops { --y: 1.05rem; }
+.book-stops > .stop { padding-bottom: 2.75rem; }
+.book-stops > .stop:nth-last-child(1 of .stop) { padding-bottom: 0; }
+/* HP: jalurnya mendatar dan menempel di atas layar, supaya isiannya tetap selebar layar. */
+.way { display: none; }
+@media (max-width: 47.99rem) {
+  .book-stops > .stop { padding: 0 0 2.25rem; }
+  .book-stops > .stop::before, .book-stops > .stop > .stop-dot, .book-stops > .stops-train { display: none; }
+  .way { position: sticky; z-index: 20; top: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 1.1rem calc(-1 * var(--side)) 0; padding: 0.7rem 0.75rem 0.6rem; background: white; box-shadow: 0 1px 0 var(--color-rule); text-align: center; font-size: 0.875rem; font-weight: 700; color: var(--color-slate); }
+  .way > li { position: relative; padding-top: 1.55rem; line-height: 1.3; transition: color 300ms; }
+  .way > li[data-on] { color: var(--color-red); }
+  .way > li:not(:last-child)::before { content: ""; position: absolute; top: 0.6rem; left: 50%; width: 100%; height: 3px; background: var(--color-rule); transition: background-color 400ms; }
+  .way > li[data-past]::before { background: var(--color-red); }
+  .way .stop-dot { position: absolute; top: calc(0.6rem + 1.5px); left: 50%; width: 1.2rem; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 0.25rem solid var(--color-slate); background: white; box-shadow: 0 0 0 0.18rem white; transition: border-color 300ms, background-color 300ms; }
+  .way > li[data-on] > .stop-dot { border-color: var(--color-red); scale: 1.2; }
+  :root:has(:is(input:not([type="radio"], [type="checkbox"], [readonly]), textarea):focus) .way { position: relative; }
+}
+
+/* Ringkasannya: kursi dekat jendela, dengan tiket di mejanya. */
+.book-side { height: fit-content; min-width: 0; overflow: hidden; border-radius: 2rem; background: var(--color-mist); }
+.book-seat { --view: 7.5rem; --lap: 3.5rem; position: relative; padding: 0.8rem; background: linear-gradient(#1d2a3e, var(--color-night) calc(var(--view) + 1.6rem), #5b4130 calc(var(--view) + 1.6rem), #38261b); }
+.book-seat > .pane { height: calc(var(--view) + var(--lap)); margin-bottom: calc(-1 * var(--lap)); border-radius: 1.5rem; }
+.book-seat > .ticket { margin-inline: 0.4rem; }
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) { .book-side { position: sticky; top: 5.5rem; } }
+@media (min-width: 64rem) and (max-height: 53rem) { .book-seat { --view: 3.5rem; } }
+@media (min-width: 48rem) and (max-width: 63.99rem), (min-width: 64rem) and (max-width: 79.99rem) and (orientation: portrait) { .book-side { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; } .book-seat { height: 100%; } }

@@ -1,0 +1,85 @@
+/* Halaman kota: pembuka selayar penuh, papan nama stasiun, tiga tempat utama, dan rol foto. */
+
+/* Pembuka halaman kota: satu layar penuh, dan di HP isi halamannya sudah mengintip di bawah. */
+.city-hero { height: 100svh; min-height: 36rem; }
+@media (max-width: 63.99rem), (max-width: 79.99rem) and (orientation: portrait) { .city-hero { height: calc(100svh - var(--tabs) - 2rem); min-height: 27rem; max-height: 52rem; } }
+/* HP mendatar: pilihan waktunya di samping cerita kota, supaya namanya tidak tertimpa. */
+@media (max-width: 63.99rem) and (max-height: 30rem) {
+  .city-hero { min-height: 24rem; }
+  .city-hero > .wrap > :first-child { max-width: min(24rem, 52vw); }
+  .city-hero > .scene-photo > .scene-name { top: var(--floor); font-size: 5.25rem; }
+}
+/* HP kecil mendatar: fotonya pas sampai menu bawah, dan pilihan waktunya cukup ikon. */
+@media (max-width: 47.99rem) and (max-height: 30rem) {
+  .city-hero { height: calc(100svh - var(--tabs) + 1rem); min-height: 21rem; }
+  .city-hero > .wrap { flex-wrap: nowrap; }
+  .city-hero > .wrap > :first-child { max-width: none; }
+  .city-hero > .scene-photo > .scene-name { font-size: 3.75rem; }
+  .city-hero .switch label { gap: 0; padding-inline: 0.8rem; font-size: 0; }
+}
+
+/* Pilihan siang atau malam. */
+.switch { display: flex; gap: 0.25rem; padding: 0.3rem; border-radius: 1rem; background: rgb(11 22 38 / 0.72); }
+.switch label { display: flex; min-height: 2.75rem; align-items: center; gap: 0.6rem; padding-inline: 1.1rem; border-radius: 0.75rem; font-weight: 700; cursor: pointer; transition: background-color 220ms, color 220ms; }
+.switch label:hover { background: rgb(255 255 255 / 0.14); }
+.switch label:has(:checked) { background: white; color: var(--color-ink); }
+.switch label:has(:focus-visible) { outline: 3px solid var(--color-lamp); outline-offset: 2px; }
+@media (max-width: 19rem) { .switch label { gap: 0.4rem; padding-inline: 0.6rem; } }
+
+/* Nama Jepang yang ditulis tegak di pembuka halaman kota. */
+.hero-kanji { writing-mode: vertical-rl; font: 600 clamp(3rem, 6.5vw, 6.5rem) / 1 var(--font-display); letter-spacing: 0.04em; }
+
+/* ---------- Rol foto ---------- */
+
+.strip { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; --edge: max(var(--side), calc((100vw - 88rem) / 2 + 3rem)); padding-inline: var(--edge); scroll-padding-inline: var(--edge); }
+.strip > li { flex: none; scroll-snap-align: start; }
+.reel { position: relative; display: block; height: clamp(13rem, 42svh, 24rem); max-width: 86vw; overflow: hidden; border-radius: 1rem; background: var(--color-mist); }
+@media (max-width: 63.99rem), (max-width: 79.99rem) and (orientation: portrait) { .strip { gap: 0.75rem; } .reel { height: 14.5rem; } }
+@media (min-width: 48rem) and (max-width: 63.99rem), (min-width: 64rem) and (max-width: 79.99rem) and (orientation: portrait) { .reel { height: 18rem; } }
+
+/* ---------- Papan nama stasiun ---------- */
+
+/* Tergantung pada dua batang, seperti di atas peron. */
+.station { position: relative; margin-top: 2.75rem; padding: 1.4rem 0 0; border-radius: 0.75rem; background: white; color: var(--color-ink); text-align: center; box-shadow: 0 0 0 1px var(--color-rule), 0 0 0 0.45rem white, 0 0 0 calc(0.45rem + 1px) #b7c0cb, 0 2rem 2.2rem -1.2rem rgb(11 22 38 / 0.4); }
+.station::before { content: ""; position: absolute; left: 18%; right: 18%; top: -3.2rem; height: 2.8rem; border: solid #8994a1; border-width: 0 0.4rem; }
+.station-name { display: grid; line-height: 1.25; }
+.station-name > :first-child { font-size: 1.125rem; font-weight: 700; letter-spacing: 0.3em; margin-right: -0.3em; }
+.station-name b { font: 600 clamp(3rem, 5vw, 4.25rem) / 1.2 var(--font-display); letter-spacing: 0.18em; margin-right: -0.18em; }
+.station-name > :last-child { font-size: 1.375rem; font-weight: 700; }
+.station-band { position: relative; height: 2rem; margin-top: 1rem; background: var(--city); }
+.station-band::after { content: ""; position: absolute; right: -1px; top: 0; width: 1.6rem; height: 100%; background: white; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 100% 50%); }
+.station-band[data-end="akhir"]::after { display: none; }
+.station-band > span { position: absolute; left: 50%; top: 50%; width: 1.15rem; aspect-ratio: 1; translate: -50% -50%; background: white; box-shadow: 0 0 0 0.22rem var(--city); }
+.station-next { display: flex; justify-content: space-between; padding: 0.55rem 1.25rem 0.9rem; }
+.station-next a { display: grid; min-width: 2.75rem; min-height: 2.75rem; line-height: 1.25; text-align: left; }
+.station-next a:last-child { text-align: right; }
+.station-next a > span { font-size: var(--text-sm); color: var(--color-slate); }
+.station-next a > b { font-size: 1.125rem; }
+.station-next a:hover b { text-decoration: underline 2px; text-underline-offset: 4px; }
+
+@media (max-width: 63.99rem), (max-width: 79.99rem) and (orientation: portrait) {
+  .station { margin-top: 2.4rem; padding-top: 1rem; }
+  .station::before { top: -2.8rem; height: 2.4rem; }
+  .station-name > :first-child { font-size: 1rem; }
+  .station-name b { font-size: 2.75rem; }
+  .station-name > :last-child { font-size: 1.25rem; }
+  .station-band { height: 1.6rem; margin-top: 0.7rem; }
+  .station-next { padding-bottom: 0.6rem; }
+}
+
+/* ---------- Tiga tempat utama ---------- */
+
+.spots { display: grid; gap: 2.5rem 1.75rem; }
+.spot-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 1.25rem; background: var(--color-mist); }
+/* HP: digeser ke samping, kartu berikutnya selalu sedikit terlihat. */
+@media (max-width: 47.99rem) {
+  .spots { display: flex; gap: 0.9rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); scroll-padding-inline: var(--side); }
+  .spots > li { flex: none; width: min(78vw, 22rem); scroll-snap-align: start; }
+}
+@media (min-width: 48rem) {
+  .spots { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: auto auto; }
+  .spots > li { display: flex; flex-direction: column; }
+  .spots > li:first-child { grid-row: span 2; }
+  .spots > li:first-child .spot-photo { flex: 1; aspect-ratio: auto; min-height: 24rem; }
+  .spots > li:not(:first-child) .spot-photo { aspect-ratio: 16 / 10; }
+}

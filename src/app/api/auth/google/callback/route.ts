@@ -1,13 +1,14 @@
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
+import { langOf, localPath } from "@/i18n/routes";
 import { createSession, safeNext } from "@/lib/auth";
 import { holdLink, readGoogle, takeTrip, userForGoogle, type GoogleProblem } from "@/lib/google";
 
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams;
   const trip = await takeTrip();
-  const next = safeNext(trip?.next);
-  const back = (gagal: GoogleProblem) => redirect(`/masuk?${new URLSearchParams({ gagal, next })}`);
+  const lang = langOf(trip?.next ?? ""), next = safeNext(trip?.next, lang);
+  const back = (gagal: GoogleProblem) => redirect(localPath(`/masuk?${new URLSearchParams({ gagal, next })}`, lang));
 
   if (!trip || query.get("state") !== trip.state) return back("lewat");
   if (query.get("error") === "access_denied") return back("batal");

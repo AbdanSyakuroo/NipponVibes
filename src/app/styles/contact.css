@@ -1,6 +1,5 @@
 /* Halaman kontak: menulis kartu pos di dalam gerbong. */
-
-.contact { display: grid; align-content: end; gap: 2.5rem; min-height: 100svh; padding: calc(var(--bar) + 11.5rem) 1.25rem 3rem; }
+.contact { display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; gap: 2.5rem; min-height: 100svh; padding: calc(var(--bar) + 11.5rem) 1.25rem 3rem; }
 .contact > :is(.contact-lead, .postcard) { position: relative; z-index: 2; }
 .contact-shade { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(transparent 11rem, rgb(11 22 38 / 0.74) 19rem, var(--color-night) 31rem); }
 .contact-lead .sign { display: inline-flex; align-items: baseline; gap: 0.9rem; margin-top: 1.5rem; padding: 0.7rem 1rem 0.75rem; }
@@ -9,19 +8,14 @@
 
 .postcard { width: 100%; border-radius: 0.6rem; background: white; color: var(--color-ink); box-shadow: 0 2.5rem 4rem -1.5rem rgb(4 8 14 / 0.75), 0 0.5rem 1rem -0.25rem rgb(4 8 14 / 0.35); }
 .postcard :focus-visible { outline-color: var(--color-red); }
-.postcard-grid { display: grid; gap: 1.5rem; padding: 1.5rem 1.25rem; }
-.postcard-write { display: grid; gap: 1.1rem; }
+.postcard-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem 1.25rem; }
+.postcard-write { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
 .postcard-side { display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 1.1rem; }
 .postcard-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
 .postcard-mark { color: var(--color-red); font: 600 1.0625rem / 1.3 var(--font-display); letter-spacing: 0.22em; }
 .postcard-head > :first-child { min-width: 0; }
 .postcard-to { margin-top: 0.6rem; line-height: 1.45; }
 .postcard-to b { font: 600 1.375rem / 1.3 var(--font-display); }
-
-/* Kertas bergaris. Garisnya ikut bergulir bersama tulisannya. */
-.ruled { --row: 2rem; display: block; width: 100%; min-height: calc(var(--row) * 6); resize: none; padding: 0 0.15rem; border: 0; outline: none; font-size: 1.0625rem; line-height: var(--row); background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), #a9b5c6 calc(var(--row) - 1px) var(--row)) local; scrollbar-width: thin; scrollbar-color: var(--color-rule) transparent; }
-.ruled:focus { background-image: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--color-ink) calc(var(--row) - 1px) var(--row)); }
-p.ruled { white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
 .line-input { display: block; width: 100%; min-height: 2.75rem; padding: 0.2rem 0.15rem; border: 0; border-bottom: 1px solid #7c899c; border-radius: 0; outline: none; background: transparent; transition: border-color 180ms, box-shadow 180ms; }
 .line-input:hover { border-color: var(--color-ink); }
 .line-input:focus { border-color: var(--color-red); box-shadow: 0 1px 0 var(--color-red); }
@@ -41,7 +35,8 @@ p.ruled { white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
 
 /* Di layar sempit fotonya hanya setinggi pembuka, supaya penumpangnya tidak terpotong oleh kartu yang panjang. */
 @media (max-width: 39.99rem) { .postmark { right: 0.6rem; top: 2.6rem; width: 8.6rem; } }
-@media (max-width: 71.99rem) { .contact > :is(.scene-photo, .scene-gl) { bottom: auto; height: 32rem; } }
+@media (max-width: 19rem) { .postage { width: 5.75rem; } .postage-paper { padding: 0.5rem 0.5rem 0.35rem; } .postage-photo { height: 4.7rem; } .postcard-head { gap: 0.6rem; } .postcard-to b { font-size: 1.125rem; } }
+@media (max-width: 71.99rem), (max-width: 79.99rem) and (orientation: portrait) { .contact > :is(.scene-photo, .scene-gl) { bottom: auto; height: 32rem; } }
 @media (min-width: 40rem) { .contact { padding-inline: 2rem; } .postcard-grid { padding: 1.75rem; } }
 @media (min-width: 48rem) {
   .postcard-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0; padding: 1.75rem 0; }
@@ -53,10 +48,32 @@ p.ruled { white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
   /* Kartunya tidak menciut setelah terkirim. */
   .postcard[data-sent] .postcard-grid { min-height: 31rem; }
 }
-@media (min-width: 72rem) {
+@media (min-width: 72rem) and (orientation: landscape), (min-width: 80rem) {
   .contact { grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.42fr); align-items: end; align-content: center; gap: clamp(2rem, 4vw, 5rem); padding: calc(var(--bar) + 1.5rem) max(3rem, calc((100vw - 88rem) / 2 + 3rem)) 2.25rem; }
   .contact-lead { order: 2; padding-bottom: 1.25rem; }
   .contact-shade { background: radial-gradient(60% 80% at 100% 100%, rgb(11 22 38 / 0.92) 30%, rgb(11 22 38 / 0.72) 55%, rgb(11 22 38 / 0.22) 82%, transparent); }
+}
+
+/* HP dan tablet: kartunya langsung terlihat begitu halaman dibuka. */
+@media (max-width: 63.99rem), (max-width: 79.99rem) and (orientation: portrait) {
+  .contact { min-height: 0; gap: 1.25rem; padding: calc(var(--bar) + 5.5rem) var(--side) 2.5rem; }
+  .contact-shade { background: linear-gradient(transparent 5rem, rgb(11 22 38 / 0.7) 13rem, var(--color-night) 30rem); }
+  .contact-lead .sign { margin-top: 1rem; padding: 0.5rem 0.9rem 0.55rem; }
+}
+/* HP: alamat dan prangkonya di kepala kartu, lalu pesannya. */
+@media (max-width: 47.99rem) {
+  .postcard:not([data-sent]) > .postcard-grid > * { display: contents; }
+  .postcard:not([data-sent]) .postcard-head { order: -1; padding-bottom: 1.1rem; border-bottom: 1px solid var(--color-rule); }
+  .postcard-grid { gap: 1rem; padding: 1.1rem 1.1rem 1.25rem; }
+  .postage { width: 5.75rem; }
+  .postage-paper { padding: 0.55rem 0.55rem 0.3rem; }
+  .postage-photo { height: 4.4rem; }
+  .postcard-to { margin-top: 0.35rem; }
+  .ruled { min-height: calc(var(--row) * 5); }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem), (min-width: 64rem) and (max-width: 79.99rem) and (orientation: portrait) {
+  .contact-lead { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 2rem; }
+  .contact-lead > .sign { grid-area: 1 / 2 / 3; align-self: end; margin-top: 0; }
 }
 
 /* ---------- Cara lain, dan jawaban ---------- */
@@ -68,6 +85,8 @@ p.ruled { white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
 .ways .way-act { grid-column: 2; grid-row: 1 / span 2; }
 .hours-row { display: flex; justify-content: space-between; gap: 1.5rem; max-width: 24rem; padding: 0.2rem 0; font-size: 1.0625rem; font-weight: 400; font-variant-numeric: tabular-nums; }
 .hours-row[data-today] { font-weight: 700; color: var(--color-red); }
+
+@media (max-width: 63.99rem), (max-width: 79.99rem) and (orientation: portrait) { .ways > div { padding-block: 0.8rem; } .ways dd { font-size: 1.125rem; } .answers summary { min-height: 3.6rem !important; font-size: 1.125rem !important; } .answers details > div { padding-right: 1.5rem !important; } }
 
 .answers details { border-top: 1px solid var(--color-rule); }
 .answers details:last-child { border-bottom: 1px solid var(--color-rule); }

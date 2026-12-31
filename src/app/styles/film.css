@@ -1,0 +1,154 @@
+/* Pembuka beranda: danau, papan pencarian, lalu kabin kereta yang mampir di enam kota. */
+
+.film-window .scene-name { --floor: 0px; }
+/* HP mendatar: nama tempatnya mengecil, supaya papannya tetap muat. */
+@media (max-width: 63.99rem) and (max-height: 30rem) { .film-stage > .scene-photo > .scene-name { top: var(--floor); font-size: 5.25rem; } .open-plate h1 { font-size: 1.25rem; } }
+
+.film { position: relative; height: calc(100svh + var(--count) * 70svh); min-height: calc(36rem + var(--count) * 25rem); }
+.film-stage { position: sticky; top: 0; height: 100svh; min-height: 36rem; }
+.film .scene-gl { z-index: 1; }
+/* Berhenti sebelum menyentuh huruf "Jepang". */
+.film .shade-top { z-index: 2; height: 6rem; opacity: 0.62; transition: opacity 500ms; }
+.film[data-riding] .shade-top { opacity: 0; transition-delay: 2400ms; }
+
+/* Layar pertama: papan pencarian di tepi danau. */
+.film-open { position: absolute; inset: auto 0 1.25rem; z-index: 3; pointer-events: none; transition: opacity 300ms, translate 500ms var(--ease-out), visibility 0s 500ms; opacity: 0; visibility: hidden; translate: 0 1.5rem; }
+.film-open[data-on] { opacity: 1; visibility: visible; translate: 0; transition: opacity 500ms 500ms, translate 900ms 500ms var(--ease-out), visibility 0s 500ms; }
+/* Saat pulang ke danau, papannya menunggu sampai kamera keluar dari kereta. */
+.film[data-live] .film-open[data-on] { transition-delay: 1900ms; }
+.film-open .plate { pointer-events: auto; }
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) { .film-open { bottom: 2.5rem; } .film-open .plate { max-width: 28.5rem; } }
+
+/* Kabin: jendela, papan LED, cerita kota, dan peta jalur. Dindingnya digambar WebGL; tanpa WebGL, warna dan bingkainya dari sini. */
+.film-cabin { position: absolute; inset-inline: 0; display: grid; }
+.film:not([data-live]) .film-cabin::before { content: ""; position: absolute; z-index: 0; inset: -8rem 0 -2rem; background: linear-gradient(#1a2434, var(--color-night) 30%); opacity: 0; transition: opacity 600ms; }
+.film[data-riding]:not([data-live]) .film-cabin::before { opacity: 1; }
+.film-window { grid-area: window; position: relative; z-index: 0; overflow: clip; border-radius: 2rem; opacity: 0; transition: opacity 600ms; }
+.film[data-riding] .film-window { opacity: 1; }
+.film:not([data-live]) .film-window { box-shadow: 0 0 0 0.6rem #0a1220, 0 0 0 0.75rem #a98a5e; }
+.film-cabin > :not(.film-window) { z-index: 3; opacity: 0; visibility: hidden; transition: opacity 240ms, visibility 0s 240ms; }
+/* Sudah dilukis sejak di danau dengan kebeningan yang tak terlihat, supaya layar tidak tersendat saat pengunjung mulai naik. */
+.film[data-live]:not([data-riding]) .film-cabin > :not(.film-window) { opacity: 0.004; visibility: visible; }
+.film[data-riding] .film-cabin > :not(.film-window) { opacity: 1; visibility: visible; transition: opacity 700ms, visibility 0s; }
+/* Naik dari tepi danau butuh tiga detik; isi kabin baru tampak setelah kameranya masuk. */
+.film[data-live][data-riding] .film-cabin > :not(.film-window) { animation: cabin-in 700ms 2700ms both; }
+@keyframes cabin-in { from { opacity: 0; } }
+
+.film-cabin .sign { grid-area: sign; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0.9rem 0.65rem; }
+.sign-row { min-width: 0; line-height: 1.15; }
+.sign-state { display: grid; font-size: var(--text-sm); font-weight: 700; color: #8fe0b0; }
+.sign-state > span { grid-area: 1 / 1; transition: opacity 200ms, translate 420ms var(--ease-out); }
+.film-stage[data-moving] .sign-state > :first-child, .film-stage:not([data-moving]) .sign-state > :last-child { opacity: 0; translate: 0 0.5rem; }
+@keyframes led-in { from { translate: 60% 0; opacity: 0; } }
+.sign-name { display: block; margin-top: 0.15rem; font-size: 1.5rem; white-space: nowrap; text-shadow: 0 0 0.6em rgb(255 181 77 / 0.5); animation: led-in 700ms var(--ease-out); }
+.sign-speed { display: flex; flex: none; align-items: baseline; gap: 0.3rem; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 0 0.6em rgb(255 181 77 / 0.4); }
+.sign-speed > span { font-size: 1.5rem; }
+.sign-speed > small { font-size: var(--text-sm); }
+
+.film-text { grid-area: text; display: grid; align-items: start; }
+.film-text > article { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 200ms, visibility 0s 200ms; }
+.film-text > article[data-on] { opacity: 1; visibility: visible; transition: opacity 600ms 300ms, visibility 0s 300ms; }
+.film[data-live] .film-text > article[data-on] { transition-delay: 1250ms; }
+
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) {
+  .film-cabin { inset-block: calc(var(--bar) + 0.75rem) 2.25rem; padding-inline: clamp(1.75rem, 3vw, 4rem); column-gap: clamp(1.75rem, 3vw, 4rem); row-gap: 1.75rem; grid-template: "window sign" auto "window text" minmax(0, 1fr) "window line" auto / minmax(0, 1fr) clamp(19rem, 23vw, 25rem); }
+  .film-window { border-radius: 3.5rem; }
+  .film-cabin .sign { padding: 0.9rem 1.2rem 1rem; }
+  .sign-name { font-size: 1.85rem; }
+  .sign-speed { flex-direction: column; gap: 0; align-items: flex-end; line-height: 1.1; }
+  .sign-speed > span { font-size: 2rem; }
+}
+@media (min-width: 64rem) and (max-height: 45rem) { .film-cabin { row-gap: 1.1rem; } }
+@media (min-width: 64rem) and (max-height: 43rem) { .film-cabin .sign { padding-block: 0.6rem 0.7rem; } }
+
+/* Di HP dan tablet tombolnya tepat di atas papan pencarian; di layar lebar di pojok kanan bawah. */
+.film-open > .wrap { display: flex; flex-direction: column; }
+.film-ask { display: flex; order: -1; align-self: flex-end; gap: 0.5rem; margin-bottom: 0.75rem; pointer-events: auto; }
+.film-ask > button { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.6rem; padding: 0 1.25rem; border-radius: 9rem; background: rgb(11 22 38 / 0.78); font-weight: 700; white-space: nowrap; transition: background-color 200ms; }
+@media (hover: hover) { .film-ask > button:hover { background: var(--color-night); } }
+.film-ask > button:active { background: var(--color-night); }
+@keyframes nudge { 0%, 100% { translate: 0; } 50% { translate: 0 0.3rem; } }
+.film-start svg { animation: nudge 1.4s 3 var(--ease-in-out); }
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem), (max-width: 63.99rem) and (max-height: 30rem) { .film-ask { position: absolute; right: 5.25rem; bottom: 0; margin: 0; } .film-ask > button { min-height: 3.25rem; padding-inline: 1.4rem; } }
+@media (max-width: 63.99rem) and (max-height: 30rem) { .film-ask { right: var(--side); } }
+/* HP mendatar yang tempatnya pas-pasan: tombol suaranya cukup yang di header. Kalau lebih kecil lagi, tombol naiknya pindah ke atas papan, di samping tombol jeda. */
+@media (max-width: 54.99rem) and (max-height: 30rem) { .film-ask > .sound-button { display: none; } }
+@media (max-width: 45.99rem) and (max-height: 30rem) { .film-ask { right: 4.25rem; bottom: calc(100% + 0.35rem); } .film-ask > button { min-height: 2.75rem; } }
+/* Di HP yang sempit tombol suaranya cukup ikon. */
+@media (max-width: 22.49rem) { .film-ask > .sound-button { width: 3rem; justify-content: center; padding: 0; } .film-ask > .sound-button > span { display: none; } }
+
+/* Tombol maju dan mundur di tepi pemandangan: panahnya selalu di tempat yang sama, nama tujuannya di samping. */
+.hop { display: inline-flex; min-height: 3.25rem; min-width: 3.25rem; align-items: center; justify-content: center; gap: 0.4rem; border-radius: 9rem; background: rgb(11 22 38 / 0.82); box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.4); color: white; font-weight: 700; white-space: nowrap; transition: background-color 200ms; }
+@media (hover: hover) { .hop:hover { background: var(--color-red); } }
+.hop:active { background: var(--color-red); }
+.hop > svg { flex: none; width: 1.5rem; height: 1.5rem; }
+.hop[data-side="kiri"] { flex-direction: row-reverse; padding: 0 1.35rem 0 0.85rem; }
+.hop[data-side="kanan"] { padding: 0 0.85rem 0 1.35rem; }
+.hop:disabled { opacity: 0; visibility: hidden; }
+/* Di bawah nama kota yang tercetak besar di pemandangan, dan di atas cerita kotanya. */
+.film-cabin > .hop { position: relative; grid-area: window; align-self: start; top: 76%; margin-inline: 1.5rem; translate: 0 -50%; }
+.film-cabin > .hop[data-side="kiri"] { justify-self: start; }
+.film-cabin > .hop[data-side="kanan"] { justify-self: end; }
+/* Sesudah pengunjung duduk, panah kanannya bergeser sebentar supaya terlihat. */
+@keyframes beckon { 0%, 100% { translate: 0; } 50% { translate: 0.3rem 0; } }
+.film[data-riding] .hop[data-side="kanan"] > svg { animation: beckon 1.4s 3600ms 3 var(--ease-in-out); }
+@media (max-width: 47.99rem), (max-width: 63.99rem) and (max-height: 30rem) {
+  .film-cabin > .hop { min-height: 2.9rem; min-width: 2.9rem; margin-inline: 1rem; padding: 0; }
+  .film-cabin > .hop > span { display: none; }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) and (min-height: 30.01rem), (min-width: 64rem) and (max-width: 79.99rem) and (orientation: portrait) { .film-cabin > .hop { top: 66%; } }
+/* Di HP tegak kedua panahnya mengapit titik-titik kota di bawah jendela: dekat jempol, dan fotonya tidak tertutup. */
+@media (max-width: 47.99rem) and (min-height: 30.01rem) {
+  .film-cabin > .hop { grid-area: line; top: 0; margin-inline: 0.25rem; translate: none; background: rgb(255 255 255 / 0.16); }
+  .film-cabin > .hop:active { background: var(--color-red); }
+  .film-cabin > .line-map { margin-inline: 4rem; }
+}
+.film-pause { position: absolute; z-index: 5; right: 1.25rem; bottom: 2.75rem; }
+@media (max-width: 63.99rem), (max-width: 79.99rem) and (orientation: portrait) { .film-pause { top: calc(var(--bar) + 0.5rem); bottom: auto; right: 0.75rem; } .film[data-riding] .film-pause { opacity: 0; visibility: hidden; } }
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) { .film[data-riding] .film-pause { right: auto; left: clamp(3rem, 4.4vw, 5.5rem); bottom: 3.5rem; } }
+
+/* ---------- Kabin di HP dan tablet ---------- */
+
+/* Peneduh di kaca hanya untuk layar tegak, tempat cerita kotanya ditulis di atas pemandangan. Di layar lebar ceritanya di dinding. */
+.film-window .shade-bottom { display: none; }
+@media (max-width: 63.99rem), (max-width: 79.99rem) and (orientation: portrait) {
+  /* Satu usapan kira-kira satu kota. Panggungnya setinggi layar saat bilah alamat browser menyingkir, supaya tidak ada celah putih di bawahnya; --strip tinggi bilah itu, --dock tinggi menu bawah. */
+  .film { --strip: calc(100lvh - 100svh); --dock: 0rem; height: calc(100lvh + var(--count) * 30svh); min-height: calc(33rem + var(--count) * 13rem); }
+  .film-stage { height: 100lvh; min-height: 33rem; }
+  .film-open { bottom: calc(var(--strip) + var(--dock) + 1rem); }
+  .film-cabin { inset: calc(var(--bar) + 0.25rem) 0 calc(var(--strip) + var(--dock) + 0.25rem); gap: 0.6rem; padding-inline: 0.6rem; grid-template: "sign" auto "window" minmax(0, 1fr) "line" 3.4rem / minmax(0, 1fr); touch-action: pan-y pinch-zoom; }
+  .film-window .shade-bottom { display: block; height: min(62%, 22rem); }
+  .film-text { grid-area: window; align-self: end; padding: 0 1.75rem 1.85rem; }
+  .sign-name { font-size: 1.375rem; }
+  .sign-speed > span { font-size: 1.375rem; }
+  /* Jedanya mengikuti SWIFT di stage.ts. */
+  .film[data-live] .film-open[data-on] { transition-delay: 1150ms; }
+  .film[data-riding] .shade-top { transition-delay: 1450ms; }
+  .film[data-live][data-riding] .film-cabin > :not(.film-window) { animation: cabin-in 500ms 1650ms both; }
+  .film[data-live] .film-text > article[data-on] { transition: opacity 450ms 700ms, visibility 0s 700ms; }
+}
+@media (max-width: 47.99rem) { .film { --dock: 3.75rem; } }
+@media (max-width: 47.99rem) and (max-height: 30rem) { .film { --dock: 2.9rem; } }
+@media (min-width: 48rem) and (max-width: 63.99rem), (min-width: 64rem) and (max-width: 79.99rem) and (orientation: portrait) {
+  .film-cabin { padding-inline: 1.5rem; }
+  .film-open .plate { max-width: 36rem; }
+  .film-text { padding: 0 2.5rem 2.5rem; }
+}
+/* HP yang dipegang mendatar: jendela di kiri, papan dan ceritanya di kanan. */
+@media (max-width: 63.99rem) and (max-height: 30rem) {
+  .film { min-height: calc(20rem + var(--count) * 9rem); }
+  .film-stage { min-height: 20rem; }
+  .film-open { bottom: calc(var(--strip) + var(--dock) + 0.75rem); }
+  .film-open .plate { max-width: 31rem; padding: 0.9rem 1rem; gap: 0.6rem; }
+  .film-cabin { column-gap: 1.5rem; padding-inline: var(--side); grid-template: "window sign" auto "window text" minmax(0, 1fr) "window line" 3.1rem / minmax(0, 1.2fr) minmax(0, 1fr); }
+  .film-window { border-radius: 1.5rem; }
+  .film-window .shade-bottom { display: none; }
+  .film-text { grid-area: text; align-self: center; padding: 0; }
+}
+
+/* Isi halaman naik menutupi perjalanan yang sudah selesai. */
+.after-film { position: relative; z-index: 5; margin-top: -2rem; border-radius: 2rem 2rem 0 0; background: white; }
+
+/* ---------- Papan pencarian di tepi danau ---------- */
+
+.open-plate { display: grid; gap: 0.9rem; padding: 1.25rem; color: var(--color-ink); border-radius: 1.5rem; }

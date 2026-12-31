@@ -1,53 +1,59 @@
-import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { LogOut, MessageCircleQuestion } from "lucide-react";
 import { logout } from "@/actions/auth";
+import { Link } from "@/i18n/client";
+import { getLocale } from "@/i18n/server";
 import { getUser } from "@/lib/auth";
+import { BackLink } from "./back-link";
 import { HeaderShell } from "./header-shell";
+import { LangSwitch } from "./lang-switch";
 import { Logo } from "./logo";
-import { MobileMenu } from "./mobile-menu";
 import { NavBar } from "./nav-bar";
 import { SiteSearch } from "./site-search";
+import { SoundButton } from "./sound-button";
+import { TabBar } from "./tab-bar";
 
-const links = [
-  { href: "/destinasi", label: "Destinasi" },
-  { href: "/paket", label: "Paket" },
-  { href: "/rencana", label: "Susun rute" },
-  { href: "/kontak", label: "Kontak" },
-];
-
+/** Di HP menu utamanya ada di bawah layar (TabBar). Tablet memakai menu yang sama dengan komputer; keluar dan admin ada di halaman Akun. */
 export async function Header() {
-  const user = await getUser();
+  const user = await getUser(), { lang, t } = await getLocale();
+  const links = [
+    { href: "/destinasi", label: t("Destinasi", "Cities") },
+    { href: "/paket", label: t("Paket", "Packages") },
+    { href: "/rencana", label: t("Susun rute", "Plan a route") },
+    { href: "/kontak", label: t("Kontak", "Contact") },
+  ];
   const account = user
     ? [
-        { href: "/akun", label: "Perjalanan saya" },
-        ...(user.role === "admin" ? [{ href: "/admin", label: "Admin" }] : []),
+        { href: "/akun", label: t("Perjalanan saya", "My trips"), short: t("Akun", "Account") },
+        ...(user.role === "admin" ? [{ href: "/admin", label: "Admin", className: "not-lg:hidden" }] : []),
       ]
-    : [{ href: "/masuk", label: "Masuk" }];
+    : [{ href: "/masuk", label: t("Masuk", "Sign in") }];
 
   return (
-    <HeaderShell>
-      <a href="#isi" className="btn btn-main absolute top-2 left-4 -translate-y-24 focus:translate-y-0">Langsung ke isi</a>
-      <div className="wrap flex h-(--bar) items-center justify-between gap-6">
-        <Logo />
-        <NavBar items={links} label="Utama" className="hidden h-full lg:flex" />
-        <div className="flex h-full items-stretch gap-1 lg:gap-2">
-        <SiteSearch />
-        <div className="hidden h-full items-stretch gap-2 lg:flex">
-          <NavBar items={account} label="Akun" />
-          {user ? (
-            <form action={logout} className="self-center">
-              <button className="grid size-11 place-items-center rounded-xl transition-colors hover:bg-current/10" aria-label="Keluar" title="Keluar"><LogOut aria-hidden className="size-5" /></button>
-            </form>
-          ) : (
-            <Link href="/daftar" className="btn btn-small btn-main self-center">Daftar</Link>
-          )}
+    <>
+      <HeaderShell>
+        <a href="#isi" className="btn btn-main absolute top-2 left-4 -translate-y-24 focus:translate-y-0">{t("Langsung ke isi", "Skip to content")}</a>
+        <div className="wrap flex h-(--bar) items-center justify-between gap-2 min-[52rem]:gap-4 xl:gap-6">
+          <div className="flex items-center"><BackLink /><Logo /></div>
+          <NavBar items={links} label={t("Utama", "Main")} className="hidden h-full md:flex" />
+          <div className="header-tools flex h-full items-stretch gap-1 lg:gap-2">
+            <SiteSearch />
+            <SoundButton />
+            <LangSwitch className="header-button" />
+            <Link href="/kontak" aria-label={t("Tanya kami", "Ask us")} className="header-ask grid size-11 place-items-center self-center md:hidden"><MessageCircleQuestion aria-hidden className="size-5.5" /></Link>
+            <div className="hidden h-full items-stretch gap-2 md:flex">
+              <NavBar items={account} label={t("Akun", "Account")} />
+              {user ? (
+                <form action={logout.bind(null, lang)} className="self-center not-lg:hidden">
+                  <button className="grid size-11 place-items-center rounded-xl transition-colors hover:bg-current/10" aria-label={t("Keluar", "Sign out")} title={t("Keluar", "Sign out")}><LogOut aria-hidden className="size-5" /></button>
+                </form>
+              ) : (
+                <Link href="/daftar" className="btn btn-small btn-main self-center not-lg:hidden">{t("Daftar", "Sign up")}</Link>
+              )}
+            </div>
+          </div>
         </div>
-        <MobileMenu
-          links={[...links, ...account, ...(user ? [] : [{ href: "/daftar", label: "Daftar" }])]}
-          logout={user ? <form action={logout}><button className="btn btn-light w-full">Keluar</button></form> : null}
-        />
-        </div>
-      </div>
-    </HeaderShell>
+      </HeaderShell>
+      <TabBar signedIn={!!user} />
+    </>
   );
 }

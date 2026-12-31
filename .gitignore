@@ -6,6 +6,7 @@ data/
 .env*
 !.env.example
 test-results
+__pycache__
 playwright-report
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
