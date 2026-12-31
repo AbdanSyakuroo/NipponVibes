@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Itinerary } from "@/components/itinerary";
 import { PageTransition } from "@/components/motion/page-transition";
@@ -10,7 +9,7 @@ import { getCity } from "@/content/cities";
 import { parsePlan, stopsOf, styles } from "@/content/planner";
 import { Link } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
-import { requireUser } from "@/lib/auth";
+import { notYours, requireUser } from "@/lib/auth";
 import { one } from "@/lib/db";
 import { askAgain, findQuote, shownQuote } from "@/lib/quotes";
 import { privateMeta } from "@/lib/seo";
@@ -23,7 +22,7 @@ export default async function QuotePage({ params }: PageProps<"/[lang]/akun/pena
   const { code } = await params, say = await getLocale(), { lang, t, many, rupiah, shortDate, dateTime } = say;
   const user = await requireUser(`/akun/penawaran/${encodeURIComponent(code)}`, lang);
   const quote = await findQuote(code, user.id);
-  if (!quote) notFound();
+  if (!quote) notYours(user, lang);
   const status = shownQuote(quote), trip = ownTrip(quote.route, lang), open = status === "menunggu" || status === "ditawarkan";
   const booking = status === "disetujui" ? await one<{ code: string }>("SELECT code FROM bookings WHERE quote_id = ?", [quote.id]) : undefined;
   const people = many(quote.guests, "orang", "person", "people");

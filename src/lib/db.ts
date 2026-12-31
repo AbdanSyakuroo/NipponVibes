@@ -101,6 +101,14 @@ const schema = [
   `CREATE TABLE IF NOT EXISTS migrations (name TEXT PRIMARY KEY)`,
 ];
 
+/** Kolom yang ditambahkan sesudah tabelnya dipakai: tabel, nama kolom, jenisnya. */
+const laterColumns: [table: string, column: string, type: string][] = [
+  ["users", "google_sub", "TEXT"],
+  ["bookings", "quote_id", "INTEGER REFERENCES quotes(id)"],
+  ["users", "demo", "TEXT"],
+  ["messages", "demo", "TEXT"],
+];
+
 /** Menambahkan kolom ke tabel yang mungkin sudah berisi data. */
 async function addColumn(client: Client, table: string, column: string, type: string) {
   const { rows } = await client.execute({ sql: "SELECT 1 FROM pragma_table_info(?) WHERE name = ?", args: [table, column] });
@@ -129,20 +137,24 @@ async function connect(): Promise<Client> {
     ],
     "write",
   );
-  await Promise.all([addColumn(client, "users", "google_sub", "TEXT"), addColumn(client, "bookings", "quote_id", "INTEGER REFERENCES quotes(id)"), addColumn(client, "users", "demo", "TEXT"), addColumn(client, "messages", "demo", "TEXT")]);
+  await Promise.all(laterColumns.map((column) => addColumn(client, ...column)));
   await client.batch(["CREATE UNIQUE INDEX IF NOT EXISTS users_google ON users(google_sub)", "CREATE UNIQUE INDEX IF NOT EXISTS bookings_quote ON bookings(quote_id)"], "write");
   return client;
 }
 
-// Disimpan di globalThis supaya hot reload tidak membuka koneksi baru terus.
-const store = globalThis as unknown as { __db?: Promise<Client> };
+// Disimpan di globalThis supaya hot reload tidak membuka koneksi baru terus. Kalau susunan tabelnya berubah saat `next dev` masih jalan, koneksi dibuka ulang supaya tabel dan kolom barunya ikut dibuat.
+const store = globalThis as unknown as { __nvdb?: { shape: string; client: Promise<Client> } };
+const shape = JSON.stringify([schema, laterColumns]);
 
 function db() {
-  store.__db ??= connect().catch((error) => {
-    store.__db = undefined;
-    throw error;
-  });
-  return store.__db;
+  if (store.__nvdb?.shape !== shape) {
+    const client = connect().catch((error) => {
+      if (store.__nvdb?.client === client) store.__nvdb = undefined;
+      throw error;
+    });
+    store.__nvdb = { shape, client };
+  }
+  return store.__nvdb!.client;
 }
 
 export async function all<T>(sql: string, args: InArgs = []): Promise<T[]> {

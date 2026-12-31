@@ -30,7 +30,8 @@ export async function clearOldDemos() {
 /** Membuat pasangan akun demo dengan sedikit isi, supaya kedua sisinya tidak kosong. Mengembalikan akun yang diminta. */
 export async function createDemo(role: DemoRole, lang: Lang) {
   const { t } = locales[lang], id = randomBytes(6).toString("hex"), now = Date.now(), today = todayInJakarta(), day = 864e5;
-  const visitor = `tamu-${id}@demo.invalid`, admin = `admin-${id}@demo.invalid`, me = "(SELECT id FROM users WHERE email = ?)";
+  // example.com memang disediakan untuk contoh, jadi alamat ini tidak pernah milik siapa pun.
+  const tag = id.slice(0, 6), visitor = `tamu.${tag}@example.com`, admin = `admin.${tag}@example.com`, me = "(SELECT id FROM users WHERE email = ?)";
   const guest = t("Tamu Demo", "Demo Guest"), phone = "0800 0000 0000";
   const pack = (await listPackages(lang)).find((p) => p.cities.length > 1), depart = addDays(today, 45);
   // Kata sandinya kosong, jadi kedua akun ini tidak bisa dimasuki lewat formulir.
@@ -40,7 +41,7 @@ export async function createDemo(role: DemoRole, lang: Lang) {
     account("Admin Demo", admin, "admin"),
     ...(pack ? [{
       sql: `INSERT INTO bookings (code, user_id, package_slug, depart_on, return_on, guests, contact_name, phone, addons, notes, business, total, status, payment_method, created_at, expires_at, paid_at)
-            VALUES (?, ${me}, ?, ?, ?, 2, ?, ?, '[]', '', 0, ?, 'dibayar', 'qris', ?, ?, ?)`,
+            VALUES (?, ${me}, ?, ?, ?, 2, ?, ?, '[]', '', 0, ?, 'dibayar', 'QRIS', ?, ?, ?)`,
       args: [newCode("NV"), visitor, pack.slug, depart, addDays(depart, pack.days - 1), guest, phone, calculatePrice(pack.price, 2, pack.days, []).total, now - 2 * day, now - day, now - 2 * day],
     }] : []),
     // Yang mulai sebagai admin langsung punya satu permintaan untuk diberi harga. Yang mulai sebagai pengunjung akan mengirim miliknya sendiri.

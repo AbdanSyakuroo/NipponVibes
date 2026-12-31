@@ -83,10 +83,16 @@ export async function requireUser(returnTo: string, lang: Lang): Promise<User> {
   return user;
 }
 
+/** Halaman yang bukan milik akun ini. Di mode demo itu biasanya halaman peran satunya, misalnya lewat tombol kembali sesudah ganti peran, jadi orangnya diantar ke halaman utama perannya sendiri. */
+export function notYours(user: User, lang: Lang): never {
+  if (user.demo) redirect(localPath(user.role === "admin" ? "/admin" : "/akun", lang));
+  notFound();
+}
+
 /** Halaman dan tindakan admin yang juga boleh dipakai admin demo. Datanya wajib disaring dengan OWN_SIDE. */
 export async function requireDesk(lang: Lang): Promise<User> {
   const user = await requireUser("/admin", lang);
-  if (user.role !== "admin") notFound();
+  if (user.role !== "admin") notYours(user, lang);
   return user;
 }
 

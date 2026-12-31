@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { CalendarPlus, ChevronLeft } from "lucide-react";
 import { PageTransition } from "@/components/motion/page-transition";
 import { CancelButton, PaymentForm, PrintButton, ReviewForm } from "@/components/booking-actions";
@@ -12,7 +11,7 @@ import { methods } from "@/content/payments";
 import { styles } from "@/content/planner";
 import { Link } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
-import { requireUser } from "@/lib/auth";
+import { notYours, requireUser } from "@/lib/auth";
 import { canReview, findBooking, shownStatus } from "@/lib/bookings";
 import { all } from "@/lib/db";
 import { todayInJakarta } from "@/lib/format";
@@ -28,7 +27,7 @@ export default async function BookingPage({ params }: PageProps<"/[lang]/akun/pe
   const { code } = await params, { lang, t, to, many, rupiah, longDate, dateTime } = await getLocale();
   const user = await requireUser(`/akun/pesanan/${encodeURIComponent(code)}`, lang);
   const booking = await findBooking(code, user.id);
-  if (!booking) notFound();
+  if (!booking) notYours(user, lang);
 
   const status = shownStatus(booking);
   const chosen: string[] = JSON.parse(booking.addons);

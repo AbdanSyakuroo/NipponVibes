@@ -8,8 +8,13 @@
 @media (hover: hover) { .demo-switch button:enabled:hover { background: rgb(255 255 255 / 0.16); } }
 :root:has(.page-bar) .demo-switch { bottom: calc(var(--above) + 4.75rem); }
 @media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) { :root:has(.page-bar) .demo-switch { bottom: var(--above); } }
-@media (max-width: 47.99rem) { :root:has(.plan-sum[data-afloat]) .demo-switch { bottom: calc(var(--above) + 4.25rem); } }
-@media (max-width: 24rem) { .demo-switch button { padding-inline: 0.75rem; } .demo-name { padding-inline: 0.6rem 0.3rem; } }
+@media (max-width: 47.99rem) {
+  .demo-switch { --above: calc(var(--tabs) + 0.6rem); gap: 0.1rem; padding: 0.15rem; font-size: var(--text-sm); }
+  .demo-switch button { padding-inline: 0.8rem; border-radius: 0.95rem; }
+  .demo-name { padding-inline: 0.8rem 0.25rem; }
+  /* Di Susun rute, ringkasan biaya sudah melayang di tempat yang sama. Sakelarnya muncul lagi di halaman sesudahnya. */
+  :root:has(.plan-sum[data-afloat]) .demo-switch { display: none; }
+}
 /* Perjalanan kereta di beranda punya tombolnya sendiri di tempat ini. */
 :root:has(.film) .demo-switch { display: none; }
 /* Baris terakhir halaman tetap bisa digulir ke atas sakelarnya. */

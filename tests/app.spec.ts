@@ -914,7 +914,16 @@ test("demo: satu orang mencoba kedua peran sampai tiketnya keluar", async ({ pag
   await page.getByLabel("QRIS").check();
   await page.getByRole("button", { name: /^Bayar Rp/ }).click();
   await expect(page.getByRole("main")).toContainText("Sudah dibayar");
-  expect((await page.goto("/admin"))?.status()).toBe(404); // Pengunjung demo tetap bukan admin.
+  // Pengunjung demo tetap bukan admin. Halaman peran satunya mengantar ke halaman utama sendiri, bukan ke 404.
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/akun$/);
+  const tiket = await page.getByRole("main").locator('a[href^="/akun/pesanan/"]').first().getAttribute("href");
+  await page.goto(tiket!);
+  await peran.getByRole("button", { name: "Admin" }).click();
+  await page.waitForURL("**/admin");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ringkasan");
 });
 
 test("admin demo tidak bisa melihat atau mengubah yang asli", async ({ page, browser }) => {

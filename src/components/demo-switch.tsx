@@ -10,7 +10,7 @@ export function DemoSwitch({ role }: { role: "user" | "admin" }) {
   const { lang, t } = useLocale();
   return (
     <div role="group" aria-label={t("Mode demo", "Demo mode")} className="demo-switch no-print">
-      <span className="demo-name">{t("Mode demo", "Demo mode")}</span>
+      <span aria-hidden className="demo-name">Demo</span>
       {(["user", "admin"] as const).map((r) => (
         <form key={r} action={switchDemo.bind(null, lang, r)}><Side on={r === role}>{r === "admin" ? "Admin" : t("Pengunjung", "Visitor")}</Side></form>
       ))}
