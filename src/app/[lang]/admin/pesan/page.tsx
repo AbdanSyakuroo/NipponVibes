@@ -1,14 +1,14 @@
 import { ReadToggle } from "@/components/admin-forms";
 import { getLocale } from "@/i18n/server";
-import { requireAdmin } from "@/lib/auth";
+import { requireDesk } from "@/lib/auth";
 import { all } from "@/lib/db";
 
 type Message = { id: number; name: string; email: string; subject: string; body: string; created_at: number; read_at: number | null };
 
 export default async function AdminMessages() {
   const { lang, t, dateTime } = await getLocale();
-  await requireAdmin(lang);
-  const messages = await all<Message>("SELECT * FROM messages ORDER BY read_at IS NOT NULL, created_at DESC LIMIT 200");
+  const { demo } = await requireDesk(lang);
+  const messages = await all<Message>("SELECT * FROM messages WHERE demo IS ? ORDER BY read_at IS NOT NULL, created_at DESC LIMIT 200", [demo]);
   return (
     <>
       <h1 className="title-section">{t("Pesan masuk", "Messages")}</h1>

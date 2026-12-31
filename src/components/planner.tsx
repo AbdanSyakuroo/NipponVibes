@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Check, ChevronDown, Link2, Minus, Plus, TrainFront } from "lucide-react";
 import { cities, type DestinationSlug } from "@/content/cities";
-import { MAX_DAYS_PER_CITY, parsePlan, planQuery, stopsOf, styles, type Plan } from "@/content/planner";
+import { costOf, daysOf, MAX_DAYS_PER_CITY, MAX_TRIP_DAYS, MIN_TRIP_DAYS, parsePlan, planQuery, stopsOf, styles, type Plan } from "@/content/planner";
 import { getLeg, trainOf } from "@/content/rail";
 import { Link, useLocale } from "@/i18n/client";
 import { readParams } from "@/i18n/routes";
@@ -48,11 +48,8 @@ export function Planner({ initial, rate, packages, stays }: { initial: Plan; rat
   };
 
   const legs = stops.slice(1).map((s, i) => getLeg(stops[i]!.city.slug, s.city.slug));
-  const totalDays = stops.reduce((n, s) => n + s.days, 0);
+  const totalDays = daysOf(plan), cost = costOf(plan);
   const trainMinutes = legs.reduce((n, l) => n + l.minutes, 0);
-  const trainYen = legs.reduce((n, l) => n + l.yen, 0);
-  const dailyYen = totalDays * styles.find((s) => s.id === plan.style)!.yenPerDay;
-  const totalYen = trainYen + dailyYen;
   const money = (value: number) => (rate ? rupiah(Math.round((value * rate.rate) / 1000) * 1000) : yen(value));
 
   // Paket yang kotanya paling mirip dengan rute ini (irisan dibagi gabungan).
@@ -114,7 +111,7 @@ export function Planner({ initial, rate, packages, stays }: { initial: Plan; rat
           {stops.length > 0 && (
             <a href={to("#rincian")} data-afloat={afloat || undefined} className="plan-sum">
               <span className="grow"><b className="block text-lg leading-tight">{many(totalDays, "hari", "day")}</b><span className="text-sm whitespace-nowrap">{t("Perkiraan biaya", "Estimated cost")}</span></span>
-              <b className="price text-xl"><Roll value={money(totalYen)} /></b><ChevronDown aria-hidden className="size-5 shrink-0" />
+              <b className="price text-xl"><Roll value={money(cost.total)} /></b><ChevronDown aria-hidden className="size-5 shrink-0" />
             </a>
           )}
         </div>
@@ -147,19 +144,21 @@ export function Planner({ initial, rate, packages, stays }: { initial: Plan; rat
                 })}
               </ol>
               <dl className="mt-5 grid grid-cols-[1fr_auto] gap-y-2 border-t border-rule pt-5 [&>dt]:pr-4">
-                {legs.length > 0 && <><dt>{t("Di dalam kereta", "On the train")}</dt><dd className="text-right font-bold">{minutes(trainMinutes)}</dd><dt>{t("Tarif kereta", "Train fares")}</dt><dd className="text-right font-bold"><Roll value={money(trainYen)} /></dd></>}
-                <dt>{t("Hotel, makan, transportasi", "Hotels, meals, transport")}</dt><dd className="text-right font-bold"><Roll value={money(dailyYen)} /></dd>
+                {legs.length > 0 && <><dt>{t("Di dalam kereta", "On the train")}</dt><dd className="text-right font-bold">{minutes(trainMinutes)}</dd><dt>{t("Tarif kereta", "Train fares")}</dt><dd className="text-right font-bold"><Roll value={money(cost.train)} /></dd></>}
+                <dt>{t("Hotel, makan, transportasi", "Hotels, meals, transport")}</dt><dd className="text-right font-bold"><Roll value={money(cost.daily)} /></dd>
               </dl>
-              <p className="mt-4 border-t border-rule pt-4">{t("Perkiraan per orang", "Estimate per person")}<b aria-live="polite" className="block price text-3xl"><Roll value={money(totalYen)} /></b></p>
+              <p className="mt-4 border-t border-rule pt-4">{t("Perkiraan per orang", "Estimate per person")}<b aria-live="polite" className="block price text-3xl"><Roll value={money(cost.total)} /></b></p>
               <p className="mt-1 text-sm text-slate">{t("Belum termasuk pesawat dan visa.", "Flights and visa not included.")}</p>
               <div className="mt-4 grid gap-3">
-                <Link href={`/kontak?${query}`} className="btn btn-main">{t("Minta penawaran", "Ask for a quote")}</Link>
+                {totalDays >= MIN_TRIP_DAYS && totalDays <= MAX_TRIP_DAYS
+                  ? <Link href={`/rencana/penawaran?${query}`} className="btn btn-main">{t("Minta penawaran", "Ask for a quote")}</Link>
+                  : <p className="rounded-xl bg-mist px-4 py-3 font-bold">{totalDays < MIN_TRIP_DAYS ? t(`Penawaran bisa diminta mulai ${MIN_TRIP_DAYS} hari.`, `You can ask for a quote from ${MIN_TRIP_DAYS} days.`) : t(`Penawaran bisa diminta sampai ${MAX_TRIP_DAYS} hari.`, `You can ask for a quote for up to ${MAX_TRIP_DAYS} days.`)}</p>}
                 <button type="button" onClick={share} className="btn btn-plain">
                   {copied ? <Check aria-hidden className="size-5" /> : <Link2 aria-hidden className="size-5" />}
                   <span aria-live="polite">{copied ? t("Link tersalin", "Link copied") : t("Salin link rute", "Copy route link")}</span>
                 </button>
               </div>
-              <p className="mt-3 text-sm text-slate">{rate ? t(`Kurs ¥1 = Rp ${rate.rate.toFixed(0)} per ${rate.date.split("-").reverse().join("/")}.`, `Exchange rate: ¥1 = IDR ${rate.rate.toFixed(0)} on ${shortDate(rate.date)}.`) : t("Kurs rupiah sedang tidak tersedia, jadi biaya ditampilkan dalam yen.", "The rupiah rate is not available right now, so costs are shown in yen.")}</p>
+              <p className="mt-3 text-sm text-slate">{t("Harga pastinya kami kirim ke akun Anda, sudah dengan pesawat.", "We send the final price to your account, flights included.")} {rate ? t(`Kurs ¥1 = Rp ${rate.rate.toFixed(0)} per ${rate.date.split("-").reverse().join("/")}.`, `Exchange rate: ¥1 = IDR ${rate.rate.toFixed(0)} on ${shortDate(rate.date)}.`) : t("Kurs rupiah sedang tidak tersedia, jadi biaya ditampilkan dalam yen.", "The rupiah rate is not available right now, so costs are shown in yen.")}</p>
               {best && (
                 <p className="mt-5 border-t border-rule pt-4">
                   {t("Paket yang paling mirip:", "The closest package:")} <Link href={`/paket/${best.slug}`} className="link">{best.name}</Link>, {many(best.days, "hari", "day")}, {rupiah(best.price)} {t("per orang termasuk pesawat.", "per person including flights.")}

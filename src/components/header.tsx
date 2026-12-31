@@ -4,6 +4,7 @@ import { Link } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
 import { getUser } from "@/lib/auth";
 import { BackLink } from "./back-link";
+import { DemoSwitch } from "./demo-switch";
 import { HeaderShell } from "./header-shell";
 import { LangSwitch } from "./lang-switch";
 import { Logo } from "./logo";
@@ -21,9 +22,10 @@ export async function Header() {
     { href: "/rencana", label: t("Susun rute", "Plan a route") },
     { href: "/kontak", label: t("Kontak", "Contact") },
   ];
+  const mark = user?.offers ? t("harga penawaran sudah siap", "your quote is ready") : undefined;
   const account = user
     ? [
-        { href: "/akun", label: t("Perjalanan saya", "My trips"), short: t("Akun", "Account") },
+        { href: "/akun", label: t("Perjalanan saya", "My trips"), short: t("Akun", "Account"), mark },
         ...(user.role === "admin" ? [{ href: "/admin", label: "Admin", className: "not-lg:hidden" }] : []),
       ]
     : [{ href: "/masuk", label: t("Masuk", "Sign in") }];
@@ -53,7 +55,8 @@ export async function Header() {
           </div>
         </div>
       </HeaderShell>
-      <TabBar signedIn={!!user} />
+      <TabBar signedIn={!!user} mark={mark} />
+      {user?.demo && <DemoSwitch role={user.role} />}
     </>
   );
 }

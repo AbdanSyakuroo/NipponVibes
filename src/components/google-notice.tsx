@@ -6,10 +6,11 @@ const texts: Record<string, Pair> = {
   batal: { id: "Masuk dengan Google dibatalkan. Anda bisa mencobanya lagi atau memakai email.", en: "Signing in with Google was cancelled. You can try again or use your email." },
   lewat: { id: "Waktu masuk dengan Google sudah habis. Tekan tombol Google sekali lagi.", en: "The time to sign in with Google ran out. Press the Google button once more." },
   "belum-diatur": { id: "Masuk dengan Google belum tersedia. Pakai email dulu.", en: "Signing in with Google is not available yet. Please use your email." },
+  demo: { id: "Demo sudah dibuka beberapa kali dari jaringan ini. Coba lagi dalam 15 menit.", en: "The demo has been opened several times from this network. Try again in 15 minutes." },
   google: { id: "Google tidak bisa memastikan akun Anda. Coba lagi, atau masuk dengan email.", en: "Google could not confirm your account. Try again, or sign in with your email." },
 };
 
-/** Kabar setelah kembali dari Google, menurut ?gagal= di alamatnya. */
+/** Kabar setelah kembali dari Google atau gagal membuka demo, menurut ?gagal= di alamatnya. */
 export async function GoogleNotice({ problem }: { problem: unknown }) {
   const { lang, t } = await getLocale();
   if (problem === "hubungkan") {

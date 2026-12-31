@@ -7,8 +7,7 @@ import { Postcard } from "@/components/postcard";
 import { PauseButton } from "@/components/scene/pause-button";
 import { Scene } from "@/components/scene/scene";
 import { photoIn } from "@/content/alts";
-import { getCity, namesOf } from "@/content/cities";
-import { parsePlan, stopsOf, styles } from "@/content/planner";
+import { getCity } from "@/content/cities";
 import { site } from "@/content/site";
 import { Link } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
@@ -56,29 +55,15 @@ const answersIn = ({ t }: Locale): ({ ask: string } & ({ answer: string; plain?:
   },
   {
     ask: t("Bisa menyusun rute sendiri?", "Can I plan my own route?"),
-    answer: <>{t("Bisa.", "Yes.")} <Link href="/rencana" className="link">{t("Susun rutenya di peta", "Plan it on the map")}</Link>, {t("lalu tekan “Minta penawaran”. Rutenya langsung tertulis di kartu pos.", "then press “Ask for a quote”. Your route will already be written on the postcard.")}</>,
-    plain: t("Bisa. Susun rutenya di peta, lalu tekan Minta penawaran. Rutenya langsung tertulis di kartu pos.", "Yes. Plan it on the map, then press Ask for a quote. Your route will already be written on the postcard."),
+    answer: <>{t("Bisa.", "Yes.")} <Link href="/rencana" className="link">{t("Susun rutenya di peta", "Plan it on the map")}</Link>, {t("lalu tekan “Minta penawaran”. Harganya muncul di Perjalanan saya, dan setelah Anda setujui bisa langsung dibayar.", "then press “Ask for a quote”. The price appears under My trips, and once you accept it you can pay right away.")}</>,
+    plain: t("Bisa. Susun rutenya di peta, lalu tekan Minta penawaran. Harganya muncul di Perjalanan saya, dan setelah Anda setujui bisa langsung dibayar.", "Yes. Plan it on the map, then press Ask for a quote. The price appears under My trips, and once you accept it you can pay right away."),
   },
 ];
 
 export default async function Contact({ searchParams }: PageProps<"/[lang]/kontak">) {
-  const say = await getLocale(), { lang, t, many, rupiah } = say, answers = answersIn(say);
+  const say = await getLocale(), { lang, t, rupiah } = say, answers = answersIn(say);
   const [query, user, packages] = await Promise.all([searchParams, getUser(), listPackages(lang)]);
   const params = readParams(query, lang);
-  const plan = parsePlan(params.rute, params.gaya);
-  const stops = stopsOf(plan);
-  const offer = stops.length
-    ? {
-        subject: `${t("Penawaran rute", "Quote for the route")} ${namesOf(stops.map((s) => s.city.slug))}`,
-        body: [
-          `${t("Halo, saya ingin penawaran untuk rute ini", "Hello, I would like a quote for this route")}:\n`,
-          ...stops.map((s) => `- ${s.city.name}, ${many(s.days, "hari", "day")}`),
-          `\n${t("Gaya perjalanan", "Travel style")}: ${styles.find((s) => s.id === plan.style)!.name[lang]}`,
-          `${t("Jumlah orang", "Number of people")}: `,
-          `${t("Perkiraan tanggal berangkat", "Approximate departure date")}: `,
-        ].join("\n"),
-      }
-    : undefined;
   const trips = packages.map((p) => ({ slug: p.slug, name: p.name, price: `${rupiah(p.price)} ${t("per orang", "per person")}`, photo: p.cover.id, city: getCity(p.cities[0]!)!.name }));
   return (
     <PageTransition>
@@ -90,7 +75,7 @@ export default async function Contact({ searchParams }: PageProps<"/[lang]/konta
           <p className="mt-2 max-w-[34ch] lg:mt-4 lg:text-lg">{t("Tulis di kartu pos ini, balasannya kami kirim ke email Anda.", "Write it on this postcard and we will reply by email.")}</p>
           <OpenSign />
         </div>
-        <Postcard name={user?.name} email={user?.email} offer={offer} trip={trips.find((t) => t.slug === params.paket)?.slug} trips={trips} />
+        <Postcard name={user?.name} email={user?.email} trip={trips.find((t) => t.slug === params.paket)?.slug} trips={trips} />
         <PauseButton className="corner z-3" />
       </Scene>
       <div className="wrap part grid gap-x-20 gap-y-10 lg:gap-y-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">

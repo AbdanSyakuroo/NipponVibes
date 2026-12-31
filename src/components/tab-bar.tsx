@@ -13,7 +13,7 @@ const tabs = [
 ];
 
 /** Menu utama di HP, menempel di bawah layar supaya terjangkau jempol. Garisnya rel dengan lima perhentian, dan keretanya berhenti di halaman yang sedang dibuka. */
-export function TabBar({ signedIn }: { signedIn: boolean }) {
+export function TabBar({ signedIn, mark }: { signedIn: boolean; /** Ada penawaran yang menunggu jawaban. */ mark?: string }) {
   const path = usePath(), { lang, t } = useLocale();
   // Keretanya berangkat begitu ditekan, tidak menunggu halamannya selesai dimuat.
   const [trip, setTrip] = useState<{ from: string; to: number } | null>(null);
@@ -27,6 +27,7 @@ export function TabBar({ signedIn }: { signedIn: boolean }) {
           <li key={href}>
             <Link href={href === "/akun" && !signedIn ? "/masuk" : href} aria-current={i === here ? "page" : undefined} data-on={i === at || undefined} onClick={() => setTrip({ from: path, to: i })} className="tab">
               <Icon aria-hidden />{label[lang]}
+              {mark && href === "/akun" && <span className="mark"><span className="sr-only">, {mark}</span></span>}
             </Link>
           </li>
         ))}

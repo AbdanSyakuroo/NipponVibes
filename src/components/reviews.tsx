@@ -1,10 +1,10 @@
 import { Star } from "lucide-react";
 import { getCity } from "@/content/cities";
-import { getTravelPackage } from "@/content/packages";
 import { Link } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
 import { isoInJakarta, stampDate } from "@/lib/format";
 import type { Review } from "@/lib/packages";
+import { tripOf } from "@/lib/trips";
 import { Photo } from "./photo";
 import { Stamp } from "./stamps";
 import "@/app/styles/mail.css";
@@ -20,7 +20,7 @@ export async function Stars({ value }: { value: number }) {
 
 /** Cap stasiun kota terakhir di perjalanan itu, pada tanggal ulasannya ditulis. */
 function Mark({ review }: { review: Review }) {
-  const city = getCity(getTravelPackage(review.package_slug, "id")?.cities.at(-1) ?? "");
+  const city = getCity(tripOf(review, "id")?.cities.at(-1) ?? "");
   return city && <span aria-hidden style={{ color: city.color }} className="mail-mark"><Stamp slug={city.slug} date={stampDate(review.created_at, "Asia/Jakarta")} /></span>;
 }
 
@@ -49,7 +49,7 @@ export async function FeaturedReviews({ reviews, fresh }: { reviews: Review[]; /
   return (
     <ul className="mails" data-fresh={fresh || undefined}>
       {reviews.map((r, i) => {
-        const trip = getTravelPackage(r.package_slug, lang);
+        const trip = tripOf(r, lang);
         // Beberapa ulasan untuk paket yang sama memakai foto yang berbeda dari perjalanan itu.
         const views = trip ? [...new Set([trip.cover.id, ...trip.itinerary.map((d) => d.photo.id).filter((p) => p !== "kereta")])] : [];
         const photo = views[reviews.slice(0, i).filter((x) => x.package_slug === r.package_slug).length % views.length];
@@ -60,7 +60,7 @@ export async function FeaturedReviews({ reviews, fresh }: { reviews: Review[]; /
               <Mark review={r} />
               <Stars value={r.rating} />
               <blockquote className="mail-story">{r.body}</blockquote>
-              <figcaption className="mt-auto pt-4"><b className="block">{r.author}</b>{trip && <Link href={`/paket/${trip.slug}`} className="link">{trip.name}</Link>}</figcaption>
+              <figcaption className="mt-auto pt-4"><b className="block">{r.author}</b>{trip && (trip.slug ? <Link href={`/paket/${trip.slug}`} className="link">{trip.name}</Link> : trip.name)}</figcaption>
             </figure>
           </li>
         );

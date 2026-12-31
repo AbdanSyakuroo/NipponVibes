@@ -6,7 +6,7 @@ import { cache } from "react";
 import { localPath, type Lang } from "@/i18n/routes";
 import { one, run } from "./db";
 
-export type User = { id: number; name: string; email: string; role: "user" | "admin" };
+export type User = { id: number; name: string; email: string; role: "user" | "admin"; /** Penawaran yang menunggu jawabannya. */ offers: number; /** Kode demonya, kosong untuk akun sungguhan. */ demo: string | null };
 
 const COOKIE = "nv_session";
 const MAX_AGE = 60 * 60 * 24 * 30;
@@ -30,14 +30,16 @@ export async function verifyPassword(password: string, stored: string) {
 
 export const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
-export async function createSession(userId: number) {
+export const clientIp = async () => (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "lokal";
+
+export async function createSession(userId: number, seconds = MAX_AGE) {
   const token = randomBytes(32).toString("base64url");
   const now = Date.now();
   await run("DELETE FROM sessions WHERE expires_at < ?", [now]);
   await run("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)", [
     sha256(token),
     userId,
-    now + MAX_AGE * 1000,
+    now + seconds * 1000,
   ]);
   const https = (await headers()).get("x-forwarded-proto") === "https";
   (await cookies()).set(COOKIE, token, {
@@ -45,8 +47,13 @@ export async function createSession(userId: number) {
     sameSite: "lax",
     secure: https,
     path: "/",
-    maxAge: MAX_AGE,
+    maxAge: seconds,
   });
+}
+
+/** Sesi yang sama dipakai akun lain. Hanya untuk berpindah peran di mode demo. */
+export async function swapSession(userId: number) {
+  await run("UPDATE sessions SET user_id = ? WHERE token_hash = ?", [userId, sha256((await cookies()).get(COOKIE)?.value ?? "")]);
 }
 
 export async function destroySession() {
@@ -60,9 +67,11 @@ export const getUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const user = await one<User>(
-    `SELECT u.id, u.name, u.email, u.role FROM sessions s JOIN users u ON u.id = s.user_id
+    `SELECT u.id, u.name, u.email, u.role, u.demo,
+       (SELECT COUNT(*) FROM quotes WHERE user_id = u.id AND status = 'ditawarkan' AND valid_until > ?) AS offers
+     FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND s.expires_at > ?`,
-    [sha256(token), Date.now()],
+    [Date.now(), sha256(token), Date.now()],
   );
   return user ?? null;
 });
@@ -74,10 +83,27 @@ export async function requireUser(returnTo: string, lang: Lang): Promise<User> {
   return user;
 }
 
-export async function requireAdmin(lang: Lang): Promise<User> {
+/** Halaman dan tindakan admin yang juga boleh dipakai admin demo. Datanya wajib disaring dengan OWN_SIDE. */
+export async function requireDesk(lang: Lang): Promise<User> {
   const user = await requireUser("/admin", lang);
   if (user.role !== "admin") notFound();
   return user;
+}
+
+/** Hanya admin sungguhan, untuk hal yang mengubah web bagi semua orang. */
+export async function requireAdmin(lang: Lang): Promise<User> {
+  const user = await requireDesk(lang);
+  if (user.demo) notFound();
+  return user;
+}
+
+/** Syarat SQL untuk tabel yang punya user_id: baris milik demo yang sama, atau milik akun sungguhan. Butuh satu argumen: user.demo. */
+export const OWN_SIDE = "(SELECT demo FROM users WHERE users.id = user_id) IS ?";
+
+/** Tujuan sesudah masuk. Admin yang tidak sedang menuju halaman tertentu langsung ke mejanya. */
+export async function landing(userId: number, next: string, lang: Lang) {
+  const account = localPath("/akun", lang);
+  return next === account && (await one<{ role: string }>("SELECT role FROM users WHERE id = ?", [userId]))?.role === "admin" ? localPath("/admin", lang) : next;
 }
 
 /** Hanya izinkan alamat di dalam situs ini, supaya link masuk tidak bisa dipakai untuk mengalihkan ke situs lain. */

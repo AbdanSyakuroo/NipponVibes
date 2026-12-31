@@ -52,7 +52,7 @@ Buka http://localhost:3000. Database SQLite dibuat otomatis di `data/nipponvibes
 
 1. Daftar akun biasa di `/daftar`.
 2. Jalankan `npm run admin -- email-anda@contoh.com`.
-3. Buka `/admin`.
+3. Masuk lagi. Admin langsung dibawa ke `/admin`.
 
 ### Menyalakan masuk dengan Google
 
@@ -84,12 +84,14 @@ Selama kuncinya belum diisi, tombol Google tidak tampil dan masuk dengan email t
 - **Tata letak sendiri untuk HP dan tablet:** di HP menunya ada di bawah layar, digambar seperti jalur kereta yang keretanya pindah ke halaman yang dibuka. Saringan dan dropdown menjadi laci yang naik dari bawah dan bisa ditarik turun, kota serta tempat wisata digeser ke samping, sedangkan harga dan tombol pesan selalu terlihat. Tablet memakai menu lengkap di atas dan susunan dua kolom, termasuk tablet besar yang dipegang tegak.
 - **Cari dari halaman mana pun:** tekan ikon cari, `/`, atau `Ctrl+K`, lalu ketik nama kota, tempat, atau kegiatan. Hasilnya langsung muncul dengan foto dan harga, sampai ke hari ke berapa tempat itu dikunjungi. Dropdown-nya juga memuat foto dan harga, dan bisa dipakai dengan papan ketik.
 - **Dua bahasa:** tiap halaman ada dalam bahasa Indonesia dan Inggris, sampai ke alamatnya (`/paket/enam-kota` dan `/en/packages/six-cities`), formulir, tiket, tanggal, dan gambar pratinjaunya. Tombol **EN** atau **ID** di atas halaman membuka halaman yang sama dalam bahasa lainnya, dan pilihannya diingat. Pengunjung dari luar Indonesia langsung mendapat beranda berbahasa Inggris, kecuali browsernya memakai bahasa Indonesia.
+- **Rute sendiri sampai jadi tiket:** susun kota dan harinya di peta, lalu minta penawaran. Admin mengisi harga, isi, dan masa berlakunya, dan pengunjung menyetujui atau menolaknya di akunnya. Yang disetujui menjadi pesanan biasa: dibayar, keluar tiketnya, dan punya rencana harian yang disusun dari rute itu.
+- **Mode demo:** di halaman masuk, tekan **Demo pengunjung** atau **Demo admin** untuk mencoba tanpa mendaftar. Sakelar di bawah layar memindahkan peran, jadi seluruh alur penawaran bisa dicoba sendirian. Tiap demo punya datanya sendiri dan dihapus sesudah sehari. Admin demo tidak bisa melihat data pengguna asli atau mengubah harga paket.
 - **Kartu pos di halaman kontak:** pesan ditulis di kartu pos, prangkonya mengikuti topik yang dipilih, dan kartunya dicap saat terkirim. Papan LED memberi tahu apakah layanan sedang buka. Ulasan juga ditulis di kartu pos, lengkap dengan cap stasiun kotanya.
 - **Nyaman untuk semua:** ada tombol jeda, dan pilihannya diingat. Tanpa WebGL atau dengan setelan gerak minim, isinya tetap lengkap dengan foto biasa. Semua bisa dipakai dengan papan ketik.
 - **Bisa dipasang di HP:** lewat menu "Tambahkan ke layar utama" di browser, web ini terbuka seperti aplikasi.
-- **Tamu:** jelajah kota, cari dan saring paket, susun rute dengan perkiraan biaya, galeri foto dan video, cuaca dan jam Jepang.
-- **Akun:** daftar dan masuk dengan email (atau Google, kalau kuncinya sudah diisi), simpan paket, pesan, bayar (simulasi), cetak tiket, simpan jadwalnya ke kalender, batalkan, tulis ulasan setelah perjalanan selesai.
-- **Admin:** ringkasan pendapatan, denah kursi untuk keberangkatan terdekat, kelola pesanan menurut statusnya, ubah harga dan kuota, baca pesan masuk.
+- **Tamu:** jelajah kota, cari dan saring paket, susun rute di peta dengan perkiraan biaya, galeri foto dan video, cuaca dan jam Jepang.
+- **Akun:** daftar dan masuk dengan email (atau Google, kalau kuncinya sudah diisi), simpan paket, pesan, minta penawaran untuk rute sendiri, bayar (simulasi), cetak tiket, simpan jadwalnya ke kalender, batalkan, tulis ulasan setelah perjalanan selesai.
+- **Admin:** ringkasan pendapatan, denah kursi untuk keberangkatan terdekat, kelola pesanan menurut statusnya, beri harga untuk rute sendiri, ubah harga dan kuota, baca pesan masuk.
 
 ## Teknologi
 
@@ -173,7 +175,7 @@ GitHub Pages hanya bisa untuk web statis, jadi tidak bisa menjalankan versi ini.
 ## Belum ada
 
 - Pembayaran sungguhan. Tempat menyambungkannya ada di `payBooking` dalam `src/actions/bookings.ts`.
-- Pengiriman email, termasuk lupa kata sandi.
+- Pengiriman email, termasuk lupa kata sandi. Karena itu, penawaran yang sudah siap ditandai titik merah di menu akun.
 
 ## Sumber foto, suara, dan data
 

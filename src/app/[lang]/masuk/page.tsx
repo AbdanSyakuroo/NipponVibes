@@ -5,7 +5,7 @@ import { AuthForm } from "@/components/auth-form";
 import { GoogleNotice } from "@/components/google-notice";
 import { getLocale } from "@/i18n/server";
 import { readParams } from "@/i18n/routes";
-import { getUser, safeNext } from "@/lib/auth";
+import { getUser, landing, safeNext } from "@/lib/auth";
 import { showGoogle } from "@/lib/google";
 import { pageMeta } from "@/lib/seo";
 
@@ -17,7 +17,8 @@ export const generateMetadata = () => pageMeta("/masuk", { id: "Masuk", en: "Sig
 export default async function Page({ searchParams }: PageProps<"/[lang]/masuk">) {
   const { lang } = await getLocale(), { next: wanted, gagal } = readParams(await searchParams, lang);
   const next = safeNext(wanted, lang);
-  if (await getUser()) redirect(next);
+  const user = await getUser();
+  if (user) redirect(await landing(user.id, next, lang));
   return (
     <PageTransition>
     <AuthFrame>

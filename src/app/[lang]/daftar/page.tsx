@@ -3,7 +3,7 @@ import { AuthFrame } from "@/components/auth-frame";
 import { PageTransition } from "@/components/motion/page-transition";
 import { AuthForm } from "@/components/auth-form";
 import { getLocale } from "@/i18n/server";
-import { getUser, safeNext } from "@/lib/auth";
+import { getUser, landing, safeNext } from "@/lib/auth";
 import { showGoogle } from "@/lib/google";
 import { pageMeta } from "@/lib/seo";
 
@@ -13,8 +13,9 @@ export const generateMetadata = () => pageMeta("/daftar", { id: "Buat akun", en:
 }, "beranda");
 
 export default async function Page({ searchParams }: PageProps<"/[lang]/daftar">) {
-  const next = safeNext((await searchParams).next, (await getLocale()).lang);
-  if (await getUser()) redirect(next);
+  const { lang } = await getLocale(), next = safeNext((await searchParams).next, lang);
+  const user = await getUser();
+  if (user) redirect(await landing(user.id, next, lang));
   return (
     <PageTransition>
     <AuthFrame>

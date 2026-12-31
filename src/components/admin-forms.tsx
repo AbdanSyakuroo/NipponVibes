@@ -7,7 +7,7 @@ import type { PhotoId } from "@/scene/places";
 import { Submit } from "./form-parts";
 import { Photo } from "./photo";
 
-export function PackageEditor({ slug, name, photo, price, seats, active }: { slug: string; name: string; photo: PhotoId; price: number; seats: number; active: boolean }) {
+export function PackageEditor({ slug, name, photo, price, seats, active, locked }: { slug: string; name: string; photo: PhotoId; price: number; seats: number; active: boolean; locked: boolean }) {
   const { lang, t } = useLocale();
   const [state, action] = useActionState(updatePackage.bind(null, lang, slug), {});
   const error = state.errors?.price ?? state.errors?.seats;
@@ -17,10 +17,10 @@ export function PackageEditor({ slug, name, photo, price, seats, active }: { slu
         <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl bg-rule"><Photo id={photo} alt="" sizes="6rem" className="object-cover" /></div>
         <h2 className="text-lg font-bold">{name}</h2>
       </div>
-      <label className="text-sm">{t("Harga per orang", "Price per person")}<input name="price" type="number" inputMode="numeric" defaultValue={state.values?.price ?? price} aria-invalid={!!state.errors?.price} className="field mt-1 text-base" /></label>
-      <label className="text-sm">{t("Kursi", "Seats")}<input name="seats" type="number" inputMode="numeric" defaultValue={state.values?.seats ?? seats} aria-invalid={!!state.errors?.seats} className="field mt-1 text-base" /></label>
-      <label className="flex min-h-13 items-center gap-2"><input name="active" type="checkbox" defaultChecked={state.values ? !!state.values.active : active} className="size-5 accent-red" />{t("Dijual", "On sale")}</label>
-      <Submit pending={t("Menyimpan…", "Saving…")}>{t("Simpan", "Save")}</Submit>
+      <label className="text-sm">{t("Harga per orang", "Price per person")}<input name="price" type="number" inputMode="numeric" disabled={locked} defaultValue={state.values?.price ?? price} aria-invalid={!!state.errors?.price} className="field mt-1 text-base" /></label>
+      <label className="text-sm">{t("Kursi", "Seats")}<input name="seats" type="number" inputMode="numeric" disabled={locked} defaultValue={state.values?.seats ?? seats} aria-invalid={!!state.errors?.seats} className="field mt-1 text-base" /></label>
+      <label className="flex min-h-13 items-center gap-2"><input name="active" type="checkbox" disabled={locked} defaultChecked={state.values ? !!state.values.active : active} className="size-5 accent-red" />{t("Dijual", "On sale")}</label>
+      {!locked && <Submit pending={t("Menyimpan…", "Saving…")}>{t("Simpan", "Save")}</Submit>}
       <p role="status" className={`col-span-full text-sm font-bold empty:hidden ${error ? "text-red" : "text-ticket-deep"}`}>{error ?? state.message}</p>
     </form>
   );

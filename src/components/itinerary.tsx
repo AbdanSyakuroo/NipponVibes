@@ -56,7 +56,7 @@ export function Itinerary({ days, cities, start }: { days: Day[]; cities: Destin
       <div className="stops trip-days">
         <ol ref={list}>
           {days.map((d, i) => (
-            <li key={d.title} data-on={i === at.day || undefined} data-past={i < at.day || undefined} onPointerEnter={(e) => e.pointerType === "mouse" && show(i)} style={{ "--city": getCity(d.city ?? cities[0]!)!.color } as CSSProperties} className="stop day">
+            <li key={i} data-on={i === at.day || undefined} data-past={i < at.day || undefined} onPointerEnter={(e) => e.pointerType === "mouse" && show(i)} style={{ "--city": getCity(d.city ?? cities[0]!)!.color } as CSSProperties} className="stop day">
               <p className="day-count">{t("Hari", "Day")} {i + 1}{start && `: ${dayDate(addDays(start, i))}`}</p>
               <h3 className="day-title">{d.title}</h3>
               <p className="mt-1 max-w-[52ch] text-slate">{d.text}</p>

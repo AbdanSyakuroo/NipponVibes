@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { locales, type Locale } from "@/i18n/locale";
 import { asLang, type Lang } from "@/i18n/routes";
-import { requireAdmin } from "@/lib/auth";
+import { OWN_SIDE, requireAdmin, requireDesk } from "@/lib/auth";
 import { run } from "@/lib/db";
 import { invalid, type FormState } from "@/lib/form";
 
@@ -31,19 +31,19 @@ export async function updatePackage(lang: Lang, slug: string, _: FormState, form
 }
 
 export async function finishBooking(lang: Lang, id: number) {
-  await requireAdmin(asLang(lang));
-  await run("UPDATE bookings SET status = 'selesai' WHERE id = ? AND status = 'dibayar'", [id]);
+  const { demo } = await requireDesk(asLang(lang));
+  await run(`UPDATE bookings SET status = 'selesai' WHERE id = ? AND status = 'dibayar' AND ${OWN_SIDE}`, [id, demo]);
   revalidatePath("/", "layout");
 }
 
 export async function cancelBookingAsAdmin(lang: Lang, id: number) {
-  await requireAdmin(asLang(lang));
-  await run("UPDATE bookings SET status = 'dibatalkan' WHERE id = ? AND status IN ('menunggu','dibayar')", [id]);
+  const { demo } = await requireDesk(asLang(lang));
+  await run(`UPDATE bookings SET status = 'dibatalkan' WHERE id = ? AND status IN ('menunggu','dibayar') AND ${OWN_SIDE}`, [id, demo]);
   revalidatePath("/", "layout");
 }
 
 export async function toggleMessageRead(lang: Lang, id: number) {
-  await requireAdmin(asLang(lang));
-  await run("UPDATE messages SET read_at = CASE WHEN read_at IS NULL THEN ? ELSE NULL END WHERE id = ?", [Date.now(), id]);
+  const { demo } = await requireDesk(asLang(lang));
+  await run("UPDATE messages SET read_at = CASE WHEN read_at IS NULL THEN ? ELSE NULL END WHERE id = ? AND demo IS ?", [Date.now(), id, demo]);
   revalidatePath("/", "layout");
 }

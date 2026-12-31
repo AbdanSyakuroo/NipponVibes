@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { namesOf, type DestinationSlug } from "@/content/cities";
 import { destinations, type View } from "@/content/destinations";
-import { getTravelPackage, travelPackages, type TravelPackage } from "@/content/packages";
+import { travelPackages, type TravelPackage } from "@/content/packages";
 import { getRide } from "@/content/rail";
 import type { Departure } from "@/components/departure-board";
 import { locales } from "@/i18n/locale";
@@ -22,7 +22,7 @@ type Row = { slug: string; price: number; seats: number; active: number; rating:
 export const listAllPackages = cache(async (lang: Lang): Promise<ListedPackage[]> => {
   const rows = await all<Row>(
     `SELECT p.slug, p.price, p.seats, p.active, AVG(r.rating) AS rating, COUNT(r.id) AS reviewCount
-     FROM packages p LEFT JOIN reviews r ON r.package_slug = p.slug GROUP BY p.slug`,
+     FROM packages p LEFT JOIN (SELECT r.* FROM reviews r JOIN bookings b ON b.id = r.booking_id JOIN users u ON u.id = b.user_id WHERE u.demo IS NULL) r ON r.package_slug = p.slug GROUP BY p.slug`,
   );
   const bySlug = new Map(rows.map((r) => [r.slug, r]));
   return travelPackages[lang].flatMap((p) => {
@@ -73,14 +73,12 @@ export const railCities = (packages: ListedPackage[], lang: Lang, day = false): 
     };
   });
 
-export const packageName = (slug: string, lang: Lang) => getTravelPackage(slug, lang)?.name ?? slug;
-
-export type Review = { id: number; package_slug: string; rating: number; body: string; created_at: number; author: string };
+export type Review = { id: number; package_slug: string; rating: number; body: string; created_at: number; author: string; route?: string | null };
 
 export const listReviews = (slug?: string, limit = 20) =>
   all<Review>(
-    `SELECT r.id, r.package_slug, r.rating, r.body, r.created_at, b.contact_name AS author
-     FROM reviews r JOIN bookings b ON b.id = r.booking_id
+    `SELECT r.id, r.package_slug, r.rating, r.body, r.created_at, b.contact_name AS author, q.route
+     FROM reviews r JOIN bookings b ON b.id = r.booking_id JOIN users u ON u.id = b.user_id AND u.demo IS NULL LEFT JOIN quotes q ON q.id = b.quote_id
      ${slug ? "WHERE r.package_slug = ?" : ""} ORDER BY r.created_at DESC LIMIT ?`,
     slug ? [slug, limit] : [limit],
   );

@@ -1,12 +1,12 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { locales, type Locale } from "@/i18n/locale";
 import { asLang, type Lang } from "@/i18n/routes";
-import { allowAttempt, createSession, destroySession, hashPassword, safeNext, verifyPassword } from "@/lib/auth";
+import { allowAttempt, clientIp, createSession, destroySession, hashPassword, landing, safeNext, verifyPassword } from "@/lib/auth";
 import { one } from "@/lib/db";
+import { clearOldDemos } from "@/lib/demo";
 import { finishLink } from "@/lib/google";
 import { invalid, valuesOf, type FormState } from "@/lib/form";
 
@@ -22,8 +22,6 @@ const registerSchema = (say: Locale) => z.object({
 });
 
 const loginSchema = (say: Locale) => z.object({ email: emailOf(say), password: z.string().min(1, say.t("Isi kata sandi.", "Enter your password.")).max(200, tooLong(say)) });
-
-const clientIp = async () => (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "lokal";
 
 const tooMany = ({ t }: Locale) => t("Terlalu banyak percobaan. Coba lagi dalam 15 menit.", "Too many attempts. Try again in 15 minutes.");
 
@@ -73,8 +71,9 @@ export async function login(lang: Lang, _: FormState, form: FormData): Promise<F
   if (!user || !valid) return { message: say.t("Email atau kata sandi salah.", "Wrong email or password."), values };
 
   await finishLink(user.id, email);
+  await clearOldDemos();
   await createSession(user.id);
-  redirect(safeNext(form.get("next"), say.lang));
+  redirect(await landing(user.id, safeNext(form.get("next"), say.lang), say.lang));
 }
 
 export async function logout(lang: Lang) {

@@ -166,8 +166,9 @@ test("cari, tanya, dan masuk dalam bahasa Inggris", async ({ page }) => {
   await page.getByRole("button", { name: "Add a day in Nara" }).click();
   await expect(page).toHaveURL(/route=tokyo\.3,kyoto\.2,nara\.1/);
   await page.getByRole("link", { name: "Ask for a quote" }).click();
-  await expect(page).toHaveURL(/\/en\/contact\?/);
-  await expect(page.getByLabel("Message")).toHaveValue(/Nara, 1 day/);
+  await expect(page).toHaveURL(/\/en\/sign-in\?next=%2Fen%2Fplanner%2Fquote/);
+  await page.goto("/en/contact");
+  await page.getByLabel("Message").fill("Can we bring a wheelchair on the train?");
   await page.getByLabel("Name").fill("Grace Miller");
   await page.getByLabel("Email").fill("grace@");
   await page.getByRole("button", { name: "Send message" }).click();
@@ -196,8 +197,13 @@ test("cari, tanya, dan masuk dalam bahasa Inggris", async ({ page }) => {
 });
 
 test("tidak ada kata Indonesia yang tertinggal di halaman Inggris", async ({ page, request }) => {
-  await signUp(page);
-  for (const path of [...(await listed(request)).filter((p) => p.path === p.en).map((p) => p.path), "/en/account", "/en/book/six-cities", "/en/nowhere"]) {
+  await signUp(page, "/en/planner/quote?route=tokyo.3,nara.1&style=luxury");
+  await page.locator("[data-day]:enabled").first().click();
+  await page.getByLabel("Mobile number").fill("+44 20 7946 0000");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await page.waitForURL("**/en/account/quotes/RT*");
+  const quote = new URL(page.url()).pathname;
+  for (const path of [quote, ...(await listed(request)).filter((p) => p.path === p.en).map((p) => p.path), "/en/account", "/en/book/six-cities", "/en/planner/quote?route=tokyo.3,kyoto.2&style=comfort", "/en/nowhere"]) {
     await page.goto(path);
     await expect(page.locator("h1").first()).toBeAttached();
     const left = await page.evaluate(() => {

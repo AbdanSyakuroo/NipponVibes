@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { langOf, localPath } from "@/i18n/routes";
-import { createSession, safeNext } from "@/lib/auth";
+import { createSession, landing, safeNext } from "@/lib/auth";
 import { holdLink, readGoogle, takeTrip, userForGoogle, type GoogleProblem } from "@/lib/google";
 
 export async function GET(request: NextRequest) {
@@ -22,5 +22,5 @@ export async function GET(request: NextRequest) {
     return back("hubungkan");
   }
   await createSession(user.id);
-  redirect(next);
+  redirect(await landing(user.id, next, lang));
 }

@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { getLocale } from "@/i18n/server";
 import { photoIn } from "@/content/alts";
 import { PauseButton } from "./scene/pause-button";
@@ -10,7 +10,8 @@ export async function AuthFrame({ children }: { children: ReactNode }) {
   return (
     <Scene hero train photos={[photoIn("fuji-danau", lang)]} className="grid min-h-svh grid-cols-1 items-end md:items-center">
       <div className="wrap relative pt-[calc(var(--bar)+3.75rem)] pb-[calc(var(--tabs)+1.25rem)] md:pt-[calc(var(--bar)+0.75rem)] md:pb-5">
-        <Suspense>{children}</Suspense>
+        {/* Tanpa Suspense: formulir yang besar akan dikirim tersembunyi dulu, lalu tampil terlambat. */}
+        {children}
       </div>
       <PauseButton className="corner" />
     </Scene>

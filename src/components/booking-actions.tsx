@@ -33,10 +33,10 @@ export function PaymentForm({ code, total }: { code: string; total: string }) {
   );
 }
 
-export function CancelButton({ code }: { code: string }) {
+export function CancelButton({ code, own }: { code: string; /** Rute sendiri tidak memegang kursi. */ own?: boolean }) {
   const { lang, t } = useLocale();
   return (
-    <form action={cancelBooking.bind(null, lang, code)} onSubmit={(e) => { if (!confirm(t("Batalkan pesanan ini? Kursi Anda akan dilepas.", "Cancel this booking? Your seats will be released."))) e.preventDefault(); }}>
+    <form action={cancelBooking.bind(null, lang, code)} onSubmit={(e) => { if (!confirm(own ? t("Batalkan pesanan ini?", "Cancel this booking?") : t("Batalkan pesanan ini? Kursi Anda akan dilepas.", "Cancel this booking? Your seats will be released."))) e.preventDefault(); }}>
       <Submit pending={t("Membatalkan…", "Cancelling…")} className="btn btn-plain w-full">{t("Batalkan pesanan", "Cancel booking")}</Submit>
     </form>
   );

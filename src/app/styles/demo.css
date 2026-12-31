@@ -1,0 +1,22 @@
+/* Mode demo: sakelar peran di bawah layar, di atas menu atau bilah bawah yang sedang ada. */
+.demo-switch { --above: calc(var(--tabs) + 0.75rem); position: fixed; z-index: 35; bottom: var(--above); left: 50%; display: flex; align-items: center; gap: 0.25rem; padding: 0.3rem; translate: -50% 0; border-radius: 1.1rem; background: var(--color-ink); color: white; font-weight: 700; white-space: nowrap; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22), 0 0.9rem 2rem -0.6rem rgb(11 22 38 / 0.75); view-transition-name: demo-switch; }
+.demo-name { padding: 0 0.6rem 0 0.9rem; font-size: var(--text-sm); }
+.demo-switch button { min-height: 2.75rem; padding-inline: 1rem; border-radius: 0.85rem; transition: background-color 180ms, color 180ms; }
+.demo-switch button[aria-pressed="true"] { opacity: 1; background: white; color: var(--color-ink); }
+.demo-switch button[data-pending] { background: rgb(255 255 255 / 0.25); }
+.demo-switch button:focus-visible { outline-color: var(--color-lamp); }
+@media (hover: hover) { .demo-switch button:enabled:hover { background: rgb(255 255 255 / 0.16); } }
+:root:has(.page-bar) .demo-switch { bottom: calc(var(--above) + 4.75rem); }
+@media (min-width: 64rem) and (orientation: landscape), (min-width: 80rem) { :root:has(.page-bar) .demo-switch { bottom: var(--above); } }
+@media (max-width: 47.99rem) { :root:has(.plan-sum[data-afloat]) .demo-switch { bottom: calc(var(--above) + 4.25rem); } }
+@media (max-width: 24rem) { .demo-switch button { padding-inline: 0.75rem; } .demo-name { padding-inline: 0.6rem 0.3rem; } }
+/* Perjalanan kereta di beranda punya tombolnya sendiri di tempat ini. */
+:root:has(.film) .demo-switch { display: none; }
+/* Baris terakhir halaman tetap bisa digulir ke atas sakelarnya. */
+body:has(.demo-switch) > footer { padding-bottom: calc(var(--tabs) + 5rem); }
+body:has(.demo-switch):has(.page-bar) > footer { padding-bottom: 10rem; }
+body:has(.demo-switch) .admin { padding-bottom: calc(var(--tabs) + 5rem); }
+
+/* Dua tombol demo di karcis masuk. */
+.pass-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0.6rem; }
+.pass-demo .btn { padding-inline: 0.5rem; }

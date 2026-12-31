@@ -15,6 +15,8 @@ async function register(page: Page, name = "Sari Wijaya", next = "/akun") {
   return email;
 }
 
+const makeAdmin = (email: string) => execFileSync("node", ["scripts/make-admin.mjs", email], { env: { ...process.env, DATABASE_URL: "file:data/test.db" } });
+
 /** Selama halaman lama berganti ke halaman baru, ketukan belum sampai ke isinya. */
 const settled = (page: Page) => page.waitForFunction(() => !document.getAnimations().some((a) => (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith("::view-transition")));
 
@@ -68,7 +70,7 @@ test("pesan, bayar, selesai, lalu tulis ulasan", async ({ page, browser }) => {
   const admin = await browser.newPage();
   const adminEmail = await register(admin, "Admin Tes");
   expect((await admin.goto("/admin"))?.status()).toBe(404);
-  execFileSync("node", ["scripts/make-admin.mjs", adminEmail], { env: { ...process.env, DATABASE_URL: "file:data/test.db" } });
+  makeAdmin(adminEmail);
   await admin.goto("/admin/pesanan");
   await admin.getByRole("listitem").filter({ hasText: code }).getByRole("button", { name: "Tandai selesai" }).click();
   await expect(admin.getByRole("listitem").filter({ hasText: code })).toContainText("Selesai");
@@ -211,7 +213,7 @@ test("rute yang disusun tetap ada sesudah melihat halaman lain", async ({ page }
   await expect(page).toHaveURL(/nara\.1/);
 });
 
-test("susun rute lalu minta penawaran", async ({ page }) => {
+test("susun rute, minta penawaran, setujui, lalu bayar", async ({ page, browser }) => {
   await page.goto("/rencana?rute=tokyo.3,kyoto.2&gaya=hemat");
   const route = page.getByRole("region", { name: "Rute Anda" });
   await expect(route).toContainText("5 hari");
@@ -219,11 +221,103 @@ test("susun rute lalu minta penawaran", async ({ page }) => {
   await page.getByRole("button", { name: "Tambah hari di Nara" }).click();
   await expect(page).toHaveURL(/nara\.1/);
   await page.getByRole("link", { name: "Minta penawaran" }).click();
-  await expect(page.getByLabel("Pesan")).toHaveValue(/Nara, 1 hari/);
+  await page.waitForURL(/\/masuk\?next=/);
+  await page.goto(page.url().replace("/masuk", "/daftar"));
   await page.getByLabel("Nama").fill("Budi");
-  await page.getByLabel("Email").fill("budi@example.com");
-  await page.getByRole("button", { name: "Kirim pesan" }).click();
-  await expect(page.getByText("Pesan terkirim")).toBeVisible();
+  await page.getByLabel("Email").fill(unique());
+  await page.getByLabel("Kata sandi").fill("rahasia-123");
+  await page.getByRole("main").getByRole("button", { name: "Daftar" }).click();
+  await expect(page).toHaveURL("/rencana/penawaran?rute=tokyo.3,kyoto.2,nara.1&gaya=hemat");
+  await page.getByRole("button", { name: "Kirim permintaan" }).click();
+  await expect(page.getByText("Pilih tanggal berangkat.")).toBeVisible();
+  await pickDate(page, dateIn(50));
+  await page.getByRole("button", { name: "Tambah tamu" }).click();
+  await page.getByLabel("Nomor HP").fill("0812 3456 7890");
+  await page.getByRole("button", { name: "Kirim permintaan" }).click();
+  await page.waitForURL("**/akun/penawaran/RT*");
+  const code = page.url().split("/").at(-1)!, main = page.getByRole("main");
+  await expect(main).toContainText("Menunggu harga");
+
+  const admin = await browser.newPage();
+  makeAdmin(await register(admin, "Admin Harga"));
+  await admin.goto("/admin/penawaran?status=menunggu");
+  const ask = admin.getByRole("listitem").filter({ hasText: code });
+  await expect(ask).toContainText("Tokyo 3 hari, Kyoto 2 hari, Nara 1 hari");
+  await ask.getByLabel(/^Harga untuk 3 orang/).fill("500");
+  await ask.getByRole("button", { name: "Kirim harga" }).click();
+  await expect(ask.getByText("Harga minimal Rp 1.000.000.")).toBeVisible();
+  await ask.getByLabel(/^Harga untuk 3 orang/).fill("45000000");
+  await ask.getByRole("button", { name: "Kirim harga" }).click();
+  await expect(ask).toHaveCount(0); // Tidak lagi menunggu harga.
+
+  await page.goto("/akun");
+  await expect(page.getByRole("banner").getByRole("link", { name: /harga penawaran sudah siap/ })).toBeVisible();
+  await page.getByRole("link", { name: "Lihat penawarannya" }).click();
+  await expect(main).toContainText("Rp 15.000.000 per orang");
+  // Admin mengganti harganya selagi pengunjung masih melihat harga lama: persetujuannya tidak boleh berlaku untuk harga baru.
+  await admin.goto("/admin/penawaran?status=ditawarkan");
+  await ask.getByLabel(/^Harga untuk 3 orang/).fill("48000000");
+  await ask.getByRole("button", { name: "Kirim harga baru" }).click();
+  await expect(ask).toContainText("Harga yang dikirim: Rp 48.000.000");
+  await page.getByRole("button", { name: "Setuju dan lanjut bayar" }).click();
+  await expect(page.getByText("Penawaran ini baru saja berubah.", { exact: false })).toBeVisible();
+  await expect(main).toContainText("Rp 48.000.000");
+  // Penawaran orang lain tidak bisa dibuka.
+  expect((await admin.goto(`/akun/penawaran/${code}`))?.status()).toBe(404);
+
+  await page.getByRole("button", { name: "Setuju dan lanjut bayar" }).click();
+  await page.waitForURL("**/akun/pesanan/NV*");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Rute Tokyo, Kyoto, Nara");
+  await page.getByLabel("QRIS").check();
+  await page.getByRole("button", { name: /^Bayar Rp/ }).click();
+  await expect(main).toContainText("Sudah dibayar");
+  await expect(main).toContainText("Kereta ke Nara, lalu pulang");
+  const calendar = await page.request.get(`${page.url()}/kalender`);
+  expect(await calendar.text()).toContain("SUMMARY:Jepang: Rute Tokyo\\, Kyoto\\, Nara");
+  await page.goto("/akun");
+  await expect(page.getByRole("heading", { name: "Penawaran rute" })).toHaveCount(0);
+  await expect(page.getByRole("banner").getByRole("link", { name: /sudah siap/ })).toHaveCount(0);
+});
+
+test("penawaran bisa ditarik, ditolak, dan diminta lagi", async ({ page, browser }) => {
+  await page.goto("/rencana?rute=tokyo.2");
+  await expect(page.getByText("Penawaran bisa diminta mulai 3 hari.")).toBeVisible();
+  await register(page, "Tono", "/akun");
+  const ask = async () => {
+    await pickDate(page, dateIn(70));
+    await page.getByLabel("Nomor HP").fill("0812 3456 7890");
+    await page.getByRole("button", { name: "Kirim permintaan" }).click();
+    await page.waitForURL("**/akun/penawaran/RT*");
+    return page.url().split("/").at(-1)!;
+  };
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/rencana/penawaran?rute=osaka.4&gaya=mewah");
+  await ask();
+  await page.getByRole("button", { name: "Batalkan permintaan" }).click();
+  await expect(page.getByText("Permintaan ini sudah Anda batalkan.")).toBeVisible();
+  await page.getByRole("link", { name: "Minta harga baru" }).click();
+  await expect(page).toHaveURL("/rencana/penawaran?rute=osaka.4&gaya=mewah");
+  const code = await ask();
+
+  const admin = await browser.newPage();
+  admin.on("dialog", (d) => d.accept());
+  makeAdmin(await register(admin, "Admin Tolak"));
+  await admin.goto("/admin/penawaran");
+  const row = admin.getByRole("listitem").filter({ hasText: code });
+  await row.getByLabel(/^Harga untuk 2 orang/).fill("90000000");
+  await row.getByRole("button", { name: "Kirim harga" }).click();
+  await expect(row).toContainText("Harga siap");
+  await page.reload();
+  await page.getByRole("button", { name: "Tolak", exact: true }).click();
+  await expect(page.getByText("Anda menolak harga ini.", { exact: false })).toBeVisible();
+
+  await page.goto("/rencana/penawaran?rute=osaka.4&gaya=mewah");
+  const third = await ask();
+  await admin.reload();
+  await admin.getByRole("listitem").filter({ hasText: third }).getByRole("button", { name: "Tidak bisa dilayani" }).click();
+  await expect(admin.getByRole("listitem").filter({ hasText: third }).getByRole("button")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText("Maaf, kami tidak bisa melayani rute ini", { exact: false })).toBeVisible();
 });
 
 test("cari dari header, lalu dropdown dan saran lewat papan ketik", async ({ page }) => {
@@ -797,4 +891,84 @@ test("formulir pesan: keretanya maju mengikuti bagian yang terisi", async ({ pag
   await expect.poll(passed).toBe(1);
   await page.getByLabel("Nomor HP").fill("0812 3456 7890");
   await expect.poll(passed).toBe(3);
+});
+
+test("demo: satu orang mencoba kedua peran sampai tiketnya keluar", async ({ page }) => {
+  await page.goto("/rencana/penawaran?rute=tokyo.3,osaka.2&gaya=nyaman");
+  await page.getByRole("button", { name: "Demo pengunjung" }).click();
+  await expect(page).toHaveURL("/rencana/penawaran?rute=tokyo.3,osaka.2&gaya=nyaman");
+  await pickDate(page, dateIn(50));
+  await page.getByLabel("Nomor HP").fill("0812 3456 7890");
+  await page.getByRole("button", { name: "Kirim permintaan" }).click();
+  await page.waitForURL("**/akun/penawaran/RT*");
+  const peran = page.getByRole("group", { name: "Mode demo" });
+  await peran.getByRole("button", { name: "Admin" }).click();
+  await page.waitForURL("**/admin/penawaran");
+  await page.getByLabel(/^Harga untuk 2 orang/).fill("40000000");
+  await page.getByRole("button", { name: "Kirim harga" }).click();
+  await expect(page.getByRole("main")).toContainText("Harga siap");
+  await peran.getByRole("button", { name: "Pengunjung" }).click();
+  await page.waitForURL("**/akun/penawaran/RT*");
+  await page.getByRole("button", { name: "Setuju dan lanjut bayar" }).click();
+  await page.waitForURL("**/akun/pesanan/NV*");
+  await page.getByLabel("QRIS").check();
+  await page.getByRole("button", { name: /^Bayar Rp/ }).click();
+  await expect(page.getByRole("main")).toContainText("Sudah dibayar");
+  expect((await page.goto("/admin"))?.status()).toBe(404); // Pengunjung demo tetap bukan admin.
+});
+
+test("admin demo tidak bisa melihat atau mengubah yang asli", async ({ page, browser }) => {
+  // Pengguna dan admin sungguhan, masing-masing dengan datanya.
+  const email = await register(page, "Rahasia Asli");
+  await fillBooking(page, "nara-kota-rusa", dateIn(120));
+  await page.getByRole("button", { name: "Pesan sekarang" }).click();
+  await page.waitForURL("**/akun/pesanan/NV*");
+  const code = page.url().split("/").at(-1)!;
+  const real = await browser.newPage();
+  const adminEmail = await register(real, "Admin Asli");
+  makeAdmin(adminEmail);
+
+  const demo = await browser.newPage();
+  await demo.goto("/masuk");
+  await demo.getByRole("button", { name: "Demo admin" }).click();
+  await demo.waitForURL("**/admin");
+  const main = demo.getByRole("main");
+  await demo.goto("/admin/pesanan");
+  await expect(main.getByText("Tamu Demo")).toBeVisible();
+  await expect(main).not.toContainText(code);
+  await expect(main).not.toContainText(email);
+  await demo.goto("/admin/pesan");
+  await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Belum dibacaSoal paket"]);
+  await demo.goto("/admin/paket");
+  await expect(main.getByRole("button", { name: "Simpan" })).toHaveCount(0);
+  await expect(main.getByLabel("Harga per orang").first()).toBeDisabled();
+  // Pesanan demo tidak muncul di meja admin sungguhan.
+  await real.goto("/admin/pesanan");
+  const mine = real.getByRole("listitem").filter({ hasText: code });
+  await expect(mine).toBeVisible();
+  await expect(real.getByRole("main")).not.toContainText("Tamu Demo");
+  // Permintaan yang dipalsukan: tombol di halaman demo diarahkan ke pesanan orang lain. Pesanannya harus tetap utuh.
+  await real.goto("/admin/pesanan");
+  const plain = await real.request.get("/admin/pesanan");
+  const target = await real.evaluate(([html, code]) => {
+    const row = [...new DOMParser().parseFromString(html!, "text/html").querySelectorAll("li")].find((li) => li.textContent!.includes(code!) && li.querySelector("form"))!;
+    return Object.fromEntries([...new FormData(row.querySelector("form")!)].map(([k, v]) => [k, String(v)]));
+  }, [await plain.text(), code]);
+  expect(Object.keys(target).length).toBeGreaterThan(0);
+  await demo.request.post("/admin/pesanan", { multipart: target });
+  await real.reload();
+  await expect(mine).toContainText("Menunggu pembayaran");
+  // Permintaan yang sama dari admin sungguhan memang membatalkannya, jadi yang tadi benar-benar ditolak.
+  await real.request.post("/admin/pesanan", { multipart: target });
+  await real.reload();
+  await expect(mine).toContainText("Dibatalkan");
+
+  // Admin sungguhan langsung tiba di mejanya sesudah masuk.
+  await real.getByRole("button", { name: "Keluar" }).click();
+  await real.goto("/masuk");
+  await real.getByLabel("Email").fill(adminEmail);
+  await real.getByLabel("Kata sandi").fill("rahasia-123");
+  await real.getByRole("main").getByRole("button", { name: "Masuk", exact: true }).click();
+  await real.waitForURL("**/admin");
+  await expect(real.getByRole("group", { name: "Mode demo" })).toHaveCount(0);
 });

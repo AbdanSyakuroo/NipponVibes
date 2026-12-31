@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, usePath } from "@/i18n/client";
 
-export type NavItem = { href: string; label: string; exact?: boolean; /** Nama yang lebih pendek untuk tablet. */ short?: string; className?: string };
+export type NavItem = { href: string; label: string; exact?: boolean; /** Nama yang lebih pendek untuk tablet. */ short?: string; className?: string; /** Ada yang perlu dilihat di halaman itu, disebut untuk pembaca layar. */ mark?: string };
 
 /** Deretan tautan dengan satu garis merah yang meluncur ke halaman aktif. */
 export function NavBar({ items, label, className = "" }: { items: NavItem[]; label: string; className?: string }) {
@@ -28,6 +28,7 @@ export function NavBar({ items, label, className = "" }: { items: NavItem[]; lab
       {items.map((item) => (
         <Link key={item.href} href={item.href} aria-current={item.href === active ? "page" : undefined} className={`flex min-h-11 items-center px-2 font-bold whitespace-nowrap transition-opacity hover:opacity-70 min-[52rem]:px-3 xl:px-4 ${item.className ?? ""}`}>
           {item.short ? <><span className="lg:hidden">{item.short}</span><span className="not-lg:hidden">{item.label}</span></> : item.label}
+          {item.mark && <span className="mark"><span className="sr-only">, {item.mark}</span></span>}
         </Link>
       ))}
       <span

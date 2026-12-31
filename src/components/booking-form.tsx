@@ -1,16 +1,17 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, type CSSProperties } from "react";
-import { Check, ChevronLeft, Minus, Plus, TrainFront } from "lucide-react";
+import { Check, ChevronLeft, TrainFront } from "lucide-react";
 import { createBooking } from "@/actions/bookings";
 import { addons, type AddonId } from "@/content/addons";
 import { namesOf, type DestinationSlug } from "@/content/cities";
 import { Link, useLocale } from "@/i18n/client";
 import { addDays } from "@/lib/format";
-import { calculatePrice, groupDiscount, MAX_GUESTS } from "@/lib/pricing";
+import { calculatePrice, groupDiscount } from "@/lib/pricing";
 import type { PhotoId } from "@/scene/places";
 import { DatePicker } from "./date-picker";
 import { FormMessage, Input, Submit, TextArea } from "./form-parts";
+import { GuestCount } from "./guest-count";
 import { Roll } from "./motion/roll";
 import { Photo } from "./photo";
 import { TicketFace } from "./ticket-face";
@@ -53,7 +54,7 @@ export function BookingForm({ slug, name, cover, cities, price, days, minDate, m
   /** Satu bagian formulir beserta titik perhentiannya. */
   const stop = (i: number) => ({ "data-past": i < at || undefined, onFocus: () => setTouched(Math.min(i, 2)), onPointerDown: () => setTouched(Math.min(i, 2)), className: "stop" });
   const dot = (i: number) => <span aria-hidden data-done={done[i] || undefined} className="stop-dot"><Check strokeWidth={3.5} /></span>;
-  const change = (n: number) => { setGuests(Math.min(MAX_GUESTS, Math.max(1, n))); if (departOn) setSettled(state); };
+  const change = (n: number) => { setGuests(n); if (departOn) setSettled(state); };
 
   // React mengosongkan formulir setiap kali selesai dikirim. Tanpa onReset, centang tambahan hilang dari kiriman berikutnya padahal totalnya masih menghitungnya.
   return (
@@ -73,16 +74,7 @@ export function BookingForm({ slug, name, cover, cities, price, days, minDate, m
         <fieldset className="grid min-w-0 gap-5 sm:grid-cols-2 md:not-lg:grid-cols-[1.6fr_1fr] md:not-lg:gap-7">
           <legend className="title-item mb-3 lg:mb-5">{t("Tanggal dan tamu", "Date and guests")}</legend>
           <div className="sm:col-span-2 md:not-lg:col-span-1"><DatePicker name="departOn" value={departOn} onChange={(iso) => { setDepartOn(iso); setSettled(state); }} min={minDate} max={maxDate} days={days} error={settled === state ? undefined : errors.departOn} /></div>
-          <div className="min-w-0">
-            <label htmlFor="guests" className="mb-1.5 block font-bold">{t("Jumlah tamu", "Number of guests")}</label>
-            <div className="flex gap-2">
-              <button type="button" aria-label={t("Kurangi tamu", "Remove a guest")} disabled={guests <= 1} onClick={() => change(guests - 1)} className="btn btn-plain shrink-0 px-4"><Minus aria-hidden className="size-5" /></button>
-              <input id="guests" name="guests" readOnly value={guests} className="field text-center font-bold" />
-              <button type="button" aria-label={t("Tambah tamu", "Add a guest")} disabled={guests >= MAX_GUESTS} onClick={() => change(guests + 1)} className="btn btn-plain shrink-0 px-4"><Plus aria-hidden className="size-5" /></button>
-            </div>
-            <p className="mt-1.5 text-sm text-slate">{t(`Lebih dari ${MAX_GUESTS} orang? Hubungi kami lewat halaman Kontak.`, `More than ${MAX_GUESTS} people? Write to us on the Contact page.`)}</p>
-            {errors.guests && <p className="mt-1.5 text-sm font-bold text-red">{errors.guests}</p>}
-          </div>
+          <GuestCount value={guests} onChange={change} error={errors.guests} />
         </fieldset>
         </div>
 

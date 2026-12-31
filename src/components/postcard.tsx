@@ -24,15 +24,15 @@ const topicsIn = ({ t }: Locale): (Option & { photo: PhotoId; stamp: string; ask
 ];
 
 type Trip = { slug: string; name: string; price: string; photo: PhotoId; city: string };
-type Props = { name?: string; email?: string; offer?: { subject: string; body: string }; trip?: string; trips: Trip[] };
+type Props = { name?: string; email?: string; trip?: string; trips: Trip[] };
 
 export function Postcard(props: Props) {
   const [round, setRound] = useState(0);
   // Kartu baru setelah yang lama terkirim. Nama dan email tetap dari akun.
-  return <Card key={round} {...props} again={round > 0} offer={round ? undefined : props.offer} trip={round ? undefined : props.trip} onAgain={() => setRound(round + 1)} />;
+  return <Card key={round} {...props} again={round > 0} trip={round ? undefined : props.trip} onAgain={() => setRound(round + 1)} />;
 }
 
-function Card({ name = "", email = "", offer, trip = "", trips, again, onAgain }: Props & { again: boolean; onAgain: () => void }) {
+function Card({ name = "", email = "", trip = "", trips, again, onAgain }: Props & { again: boolean; onAgain: () => void }) {
   const say = useLocale(), { lang, t } = say, topics = topicsIn(say);
   const [state, action] = useActionState(sendMessage.bind(null, lang), {});
   const top = useRef<HTMLFormElement>(null), side = useRef<HTMLDivElement>(null), done = useRef<HTMLHeadingElement>(null);
@@ -44,10 +44,10 @@ function Card({ name = "", email = "", offer, trip = "", trips, again, onAgain }
     const r = view?.getBoundingClientRect();
     if (r && (r.top < 80 || (state.ok && r.bottom > innerHeight))) view!.scrollIntoView({ block: state.ok ? "center" : "start" });
   }, [state.ok, again]);
-  const [topic, setTopic] = useState(offer ? "rute" : "paket"), [slug, setSlug] = useState(trip);
-  const [text, setText] = useState({ name, email, body: offer?.body ?? "" });
+  const [topic, setTopic] = useState("paket"), [slug, setSlug] = useState(trip);
+  const [text, setText] = useState({ name, email, body: "" });
   const about = topics.find((t) => t.value === topic)!, chosen = topic === "paket" ? trips.find((t) => t.slug === slug) : undefined;
-  const subject = offer && topic === "rute" ? offer.subject : chosen ? `${about.label}: ${chosen.name}` : about.label;
+  const subject = chosen ? `${about.label}: ${chosen.name}` : about.label;
   const errors = state.errors ?? {};
   const bind = (key: keyof typeof text) => ({ id: key, name: key, value: text[key], "aria-invalid": !!errors[key], "aria-describedby": errors[key] ? `${key}-error` : undefined, onChange: (e: { target: { value: string } }) => setText({ ...text, [key]: e.target.value }) });
   const wrong = (key: keyof typeof text) => errors[key] && <p id={`${key}-error`} className="mt-1 text-sm font-bold text-red">{errors[key]}</p>;

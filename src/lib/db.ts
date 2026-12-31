@@ -1,6 +1,6 @@
 import "server-only";
 import { mkdirSync } from "node:fs";
-import { createClient, type Client, type InArgs } from "@libsql/client";
+import { createClient, type Client, type InArgs, type InStatement } from "@libsql/client";
 import { oldPrices, travelPackages } from "@/content/packages";
 
 const schema = [
@@ -47,6 +47,29 @@ const schema = [
   )`,
   `CREATE INDEX IF NOT EXISTS bookings_departure ON bookings(package_slug, depart_on)`,
   `CREATE INDEX IF NOT EXISTS bookings_user ON bookings(user_id)`,
+  `CREATE TABLE IF NOT EXISTS quotes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL UNIQUE,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    route TEXT NOT NULL,
+    style TEXT NOT NULL,
+    lang TEXT NOT NULL,
+    depart_on TEXT NOT NULL,
+    return_on TEXT NOT NULL,
+    guests INTEGER NOT NULL,
+    contact_name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    notes TEXT NOT NULL,
+    estimate INTEGER,
+    status TEXT NOT NULL CHECK (status IN ('menunggu','ditawarkan','disetujui','ditolak','dibatalkan','ditutup')),
+    price INTEGER,
+    reply TEXT NOT NULL,
+    valid_until INTEGER,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS quotes_user ON quotes(user_id)`,
+  // Rute yang disusun sendiri tidak punya paket, padahal setiap pesanan harus menunjuk ke satu. Baris ini tidak pernah dijual.
+  `INSERT OR IGNORE INTO packages (slug, price, seats, active) VALUES ('rute-sendiri', 0, 0, 0)`,
   `CREATE TABLE IF NOT EXISTS wishlist (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     package_slug TEXT NOT NULL,
@@ -78,6 +101,15 @@ const schema = [
   `CREATE TABLE IF NOT EXISTS migrations (name TEXT PRIMARY KEY)`,
 ];
 
+/** Menambahkan kolom ke tabel yang mungkin sudah berisi data. */
+async function addColumn(client: Client, table: string, column: string, type: string) {
+  const { rows } = await client.execute({ sql: "SELECT 1 FROM pragma_table_info(?) WHERE name = ?", args: [table, column] });
+  if (rows.length) return;
+  await client.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`).catch((error) => {
+    if (!/duplicate column/i.test(String(error))) throw error; // Proses lain lebih dulu menambahkannya.
+  });
+}
+
 async function connect(): Promise<Client> {
   const url = process.env.DATABASE_URL || "file:data/nipponvibes.db";
   if (url === "file:data/nipponvibes.db") mkdirSync("data", { recursive: true });
@@ -97,14 +129,8 @@ async function connect(): Promise<Client> {
     ],
     "write",
   );
-  // Kolom untuk masuk dengan Google, ditambahkan ke tabel yang mungkin sudah berisi akun.
-  const { rows } = await client.execute("SELECT 1 FROM pragma_table_info('users') WHERE name = 'google_sub'");
-  if (!rows.length) {
-    await client.execute("ALTER TABLE users ADD COLUMN google_sub TEXT").catch((error) => {
-      if (!/duplicate column/i.test(String(error))) throw error; // Proses lain lebih dulu menambahkannya.
-    });
-  }
-  await client.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_google ON users(google_sub)");
+  await Promise.all([addColumn(client, "users", "google_sub", "TEXT"), addColumn(client, "bookings", "quote_id", "INTEGER REFERENCES quotes(id)"), addColumn(client, "users", "demo", "TEXT"), addColumn(client, "messages", "demo", "TEXT")]);
+  await client.batch(["CREATE UNIQUE INDEX IF NOT EXISTS users_google ON users(google_sub)", "CREATE UNIQUE INDEX IF NOT EXISTS bookings_quote ON bookings(quote_id)"], "write");
   return client;
 }
 
@@ -132,4 +158,9 @@ export async function one<T>(sql: string, args: InArgs = []): Promise<T | undefi
 /** Menjalankan perubahan dan mengembalikan jumlah baris yang terpengaruh. */
 export async function run(sql: string, args: InArgs = []): Promise<number> {
   return (await (await db()).execute({ sql, args })).rowsAffected;
+}
+
+/** Beberapa perubahan sekaligus: semuanya tersimpan, atau tidak satu pun. */
+export async function batch(statements: InStatement[]) {
+  await (await db()).batch(statements, "write");
 }

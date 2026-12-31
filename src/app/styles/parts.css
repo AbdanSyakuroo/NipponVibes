@@ -109,3 +109,7 @@ html[data-galeri] .site-header { view-transition-name: none !important; }
 .sound-off { transform-origin: 19px 12px; transition: opacity 160ms, scale 220ms var(--ease-out); }
 .sound-button[data-on] .sound-wave { opacity: 1; stroke-dashoffset: 0; }
 .sound-button[data-on] .sound-off { opacity: 0; scale: 0.5; }
+
+/* Titik merah di menu: ada penawaran yang menunggu jawaban. */
+.mark { flex: none; width: 0.6rem; height: 0.6rem; margin: -0.9rem 0 0 0.25rem; border-radius: 50%; background: var(--color-red); box-shadow: 0 0 0 0.14rem white; }
+.tab > .mark { position: absolute; top: 0.6rem; left: 50%; margin: 0 0 0 0.55rem; }

@@ -12,7 +12,8 @@ function parentOf(path: string, { t }: Locale) {
   if (section === "destinasi" && item) return { href: "/destinasi", label: t("daftar kota", "all cities") };
   if (section === "paket" && item) return { href: "/paket", label: t("daftar paket", "all packages") };
   if (section === "pesan" && item) return { href: `/paket/${item}`, label: t("detail paket", "package details") };
-  if (section === "akun" && code) return { href: "/akun", label: t("semua pesanan", "all bookings") };
+  if (section === "rencana" && item) return { href: "/rencana", label: t("susun rute", "your route") };
+  if (section === "akun" && code) return { href: "/akun", label: t("perjalanan saya", "my trips") };
   return null;
 }
 

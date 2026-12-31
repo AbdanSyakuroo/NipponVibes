@@ -3,10 +3,12 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useActionState, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { login, register } from "@/actions/auth";
+import { startDemo } from "@/actions/demo";
 import { Link, useLocale } from "@/i18n/client";
 import { canonicalPath } from "@/i18n/routes";
 import { FormMessage, Submit } from "./form-parts";
 import "@/app/styles/auth.css";
+import "@/app/styles/demo.css";
 
 type Props = { mode: "masuk" | "daftar"; next: string; google: boolean; notice?: ReactNode };
 
@@ -72,6 +74,15 @@ export function AuthForm({ mode, next, google, notice }: Props) {
           {isRegister ? t("Sudah punya akun?", "Already have an account?") : t("Belum punya akun?", "No account yet?")}{" "}
           <Link className="link" href={`/${isRegister ? "masuk" : "daftar"}${query}`}>{isRegister ? t("Masuk", "Sign in") : t("Daftar", "Sign up")}</Link>
         </p>
+        {!isRegister && (
+          <>
+            <p className="pass-or">{t("atau coba tanpa daftar", "or try it without an account")}</p>
+            <div className="pass-demo">
+              <button formAction={startDemo.bind(null, lang, "user")} className="btn btn-plain">{t("Demo pengunjung", "Visitor demo")}</button>
+              <button formAction={startDemo.bind(null, lang, "admin")} className="btn btn-plain">{t("Demo admin", "Admin demo")}</button>
+            </div>
+          </>
+        )}
       </div>
     </form>
   );

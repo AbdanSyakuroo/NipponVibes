@@ -29,6 +29,7 @@ const pages = {
   "/paket": "/packages",
   "/paket/:trip": "/packages/:trip",
   "/rencana": "/planner",
+  "/rencana/penawaran": "/planner/quote",
   "/kontak": "/contact",
   "/masuk": "/sign-in",
   "/daftar": "/sign-up",
@@ -36,8 +37,10 @@ const pages = {
   "/akun": "/account",
   "/akun/pesanan/:code": "/account/bookings/:code",
   "/akun/pesanan/:code/kalender": "/account/bookings/:code/calendar",
+  "/akun/penawaran/:code": "/account/quotes/:code",
   "/admin": "/admin",
   "/admin/pesanan": "/admin/bookings",
+  "/admin/penawaran": "/admin/quotes",
   "/admin/paket": "/admin/packages",
   "/admin/pesan": "/admin/messages",
 };
@@ -50,8 +53,8 @@ const params: Record<string, { en: string; values?: Record<string, string> }> = 
   rute: { en: "route" },
   gaya: { en: "style", values: { hemat: "budget", nyaman: "comfort", mewah: "luxury" } },
   paket: { en: "package", values: trips },
-  status: { en: "status", values: { menunggu: "waiting", dibayar: "paid", selesai: "completed", dibatalkan: "cancelled", kedaluwarsa: "expired" } },
-  gagal: { en: "problem", values: { batal: "cancelled", lewat: "expired", google: "google", hubungkan: "link", "belum-diatur": "unavailable" } },
+  status: { en: "status", values: { menunggu: "waiting", dibayar: "paid", selesai: "completed", dibatalkan: "cancelled", kedaluwarsa: "expired", ditawarkan: "offered", disetujui: "accepted", ditolak: "declined", ditutup: "closed" } },
+  gagal: { en: "problem", values: { batal: "cancelled", lewat: "expired", google: "google", hubungkan: "link", "belum-diatur": "unavailable", demo: "demo" } },
 };
 
 /** Bagian halaman yang tertulis di alamat, misalnya /destinasi/kyoto#paket. */
