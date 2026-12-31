@@ -62,6 +62,34 @@ test("beranda berbahasa Inggris untuk pengunjung dari luar negeri, kecuali yang 
   expect(await home("ID", "id-ID,id;q=0.9", "lang=en"), "sudah memilih Inggris").toBe("en");
 });
 
+test("logo dan menu bawah membuka beranda dalam bahasa yang sedang dipakai", async ({ page }) => {
+  const title = page.getByRole("heading", { level: 1 });
+  for (const [from, home, menu, tab, heading] of [["/en/packages", "/en", "Bottom menu", "Home", "Six cities in Japan, one train line"], ["/paket", "/", "Menu bawah", "Beranda", "Enam kota di Jepang, satu jalur perjalanan"]] as const) {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(from);
+    await page.getByRole("banner").getByRole("link", { name: /^NipponVibes/ }).click();
+    await expect(page).toHaveURL(home);
+    await expect(title).toHaveText(heading);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(from);
+    await page.getByRole("navigation", { name: menu }).getByRole("link", { name: tab }).click();
+    await expect(page).toHaveURL(home);
+    await expect(title).toHaveText(heading);
+  }
+});
+
+test("aturan alamat mengenali nama yang dipakai Vercel saat berpindah halaman", async () => {
+  // Di Vercel, isi /en diminta sebagai /en.rsc dan / disiapkan sebagai /index.segments/.... Server tes tidak begitu, jadi yang diperiksa aturannya.
+  const { rewrites } = JSON.parse(await readFile(".next/routes-manifest.json", "utf8")) as { rewrites: { afterFiles: { regex: string; destination: string; has?: { key: string }[] }[] } };
+  const goesTo = (path: string) => rewrites.afterFiles.find(({ regex, has = [] }) =>
+    has.every(({ key }) => key === "next-router-segment-prefetch") && new RegExp(regex.replace("(?:/)?$", String.raw`(?:/)?(?:\.rsc|\.segments/.+)?$`)).test(path))?.destination;
+  expect(goesTo("/en.rsc"), "beranda Inggris").toBeUndefined();
+  expect(goesTo("/en.segments/_tree.segment.rsc"), "beranda Inggris").toBeUndefined();
+  expect(goesTo("/index.segments/_tree.segment.rsc"), "beranda Indonesia").toBe("/id");
+  expect(goesTo("/en/packages.rsc")).toBe("/en/paket");
+  expect(goesTo("/paket.rsc")).toBe("/id/:path");
+});
+
 test("tiap halaman punya pasangan dalam bahasa lain, dan alamat yang salah diarahkan atau dijawab 404", async ({ request }) => {
   const pages = await listed(request);
   expect(pages.filter((p) => p.path === p.en)).toHaveLength(pages.length / 2);

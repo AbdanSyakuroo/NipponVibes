@@ -119,23 +119,33 @@ export const readParams = (query: Record<string, string | string[] | undefined>,
 const pairs = Object.entries(pages).flatMap(([id, en]) => [...(id.includes(":trip") ? Object.entries(trips).map(([a, b]) => [id.replace(":trip", a), en.replace(":trip", b)] as const) : []), [id, en] as const]).filter(([id, en]) => id !== en);
 
 const cookie = (value?: string) => ({ type: "cookie" as const, key: "lang", ...(value && { value }) });
-const header = (key: string, value?: string) => ({ type: "header" as const, key, ...(value && { value }) });
+const header = (key: string, value = ".+") => ({ type: "header" as const, key, value });
 
 /**
- * Untuk next.config.ts: alamat yang dilihat pengunjung dipasangkan dengan halamannya di src/app/[lang].
  * Beranda langsung berbahasa Inggris untuk pengunjung di luar Indonesia yang browsernya tidak berbahasa Indonesia, kecuali ia sudah memilih sendiri.
  * Negaranya hanya diketahui saat web ini berjalan di Vercel.
  */
-export const rewrites = [
-  { source: "/", destination: "/en", has: [cookie("en")] },
+const home = [
+  { destination: "/en", has: [cookie("en")] },
   {
-    source: "/", destination: "/en",
+    destination: "/en",
     has: [header("x-vercel-ip-country"), header("accept-language")],
     missing: [cookie(), header("x-vercel-ip-country", "ID"), header("accept-language", "(?:.*[\\s,])?i[dn](?:[-;,].*)?")],
   },
-  { source: "/", destination: "/id" },
+  { destination: "/id" },
+];
+
+/**
+ * Untuk next.config.ts: alamat yang dilihat pengunjung dipasangkan dengan halamannya di src/app/[lang].
+ *
+ * Saat pengunjung berpindah halaman tanpa memuat ulang, Vercel mencocokkan aturan ini dengan nama lain dari alamat yang sama:
+ * /en menjadi /en.rsc atau /en.segments/..., dan / menjadi /index.segments/.... Server di laptop tidak begitu, jadi bedanya baru terlihat setelah online.
+ */
+export const rewrites = [
+  ...home.map((rule) => ({ source: "/", ...rule })),
+  ...home.map((rule) => ({ source: "/index", ...rule, has: [...(rule.has ?? []), header("next-router-segment-prefetch")] })),
   ...pairs.map(([id, en]) => ({ source: `/en${en}`, destination: `/en${id}` })),
-  { source: "/:path((?!en(?:/|$)|id(?:/|$)|_next/).*)", destination: "/id/:path" },
+  { source: "/:path((?!(?:en|id)(?:[/.]|$)|_next/).*?)", destination: "/id/:path" },
 ];
 
 /** Alamat yang setengah diterjemahkan diarahkan ke bentuk yang benar, supaya tiap halaman hanya punya satu alamat per bahasa. */
